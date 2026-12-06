@@ -75,6 +75,7 @@ def _eligible_for_deletion(group_id: str, owner_id: str) -> dict:
             "in": "$$pair.receiver_id",
         }
     }
+
     return {
         "_id": group_id,
         "owner_id": owner_id,
@@ -88,6 +89,7 @@ async def can_delete_group(group_id: str, owner_id: str) -> bool:
     group = await client.db.groups.find_one(
         _eligible_for_deletion(group_id, owner_id), {"_id": 1}
     )
+
     return group is not None
 
 
@@ -95,11 +97,13 @@ async def delete_group(group_id, owner_id) -> dict | None:
     result = await client.db.groups.update_one(
         _eligible_for_deletion(group_id, owner_id), {"$set": {"status": "deleting"}}
     )
+
     if not result.matched_count:
         return None
 
     await client.db.messages.delete_many({"group_id": group_id})
     await client.db.wishlists.delete_many({"group_id": group_id})
+
     return await client.db.groups.find_one_and_delete(
         {"_id": group_id, "owner_id": owner_id, "status": "deleting"},
         projection={"name": 1, "members": 1, "pairs": 1},
@@ -123,8 +127,10 @@ async def get_group_by_invite(token) -> GroupDocument | None:
 
 async def prepare_invite_token(group_id) -> str | None:
     """у групп, созданных до появления токенов, он создаётся при первом открытии"""
+
     for _ in range(3):
         token = token_urlsafe(12)
+
         try:
             row = await client.db.groups.find_one_and_update(
                 {"_id": group_id, "invite_token": {"$exists": False}},
@@ -139,6 +145,7 @@ async def prepare_invite_token(group_id) -> str | None:
             row = await client.db.groups.find_one(
                 {"_id": group_id}, {"invite_token": 1}
             )
+
         return row.get("invite_token") if row else None
 
     return None
@@ -193,19 +200,23 @@ async def remove_member(group_id, user_id) -> bool:
 
 async def remove_account_from_groups(user_id: str) -> None:
     groups = client.db.groups
+
     affected_pair = {
         "cancelled": True,
         "$or": [{"giver_id": user_id}, {"receiver_id": user_id}],
     }
+
     affected_elements = [
         {"$or": [{"affected.giver_id": user_id}, {"affected.receiver_id": user_id}]}
     ]
+
     memberships = {"$or": [{"members": user_id}, {"owner_id": user_id}]}
 
     while group := await groups.find_one(memberships):
         group_id = group["_id"]
         remaining = [member for member in group["members"] if member != user_id]
         owner = group["owner_id"]
+
         snapshot = {
             "_id": group_id,
             "owner_id": owner,
@@ -225,6 +236,7 @@ async def remove_account_from_groups(user_id: str) -> None:
             },
             "$unset": {"draw_blocked": ""},
         }
+
         if owner == user_id:
             if remaining:
                 changes["$set"] = {"owner_id": remaining[0]}
@@ -250,6 +262,7 @@ async def remove_account_from_groups(user_id: str) -> None:
             if pair.get("cancelled")
             and user_id in (pair.get("giver_id"), pair.get("receiver_id"))
         ]
+
         query = {"group_id": group["_id"], "pair_id": {"$in": pair_ids}}
         await client.db.messages.delete_many(query)
         await client.db.notifications.delete_many(query)
@@ -290,6 +303,7 @@ async def due_groups(status, field, date, **conditions) -> list[GroupDocument]:
         raise ValueError("Unknown group date")
 
     query = {"status": status, field: {"$gt": "", "$lte": date}, **conditions}
+
     return await client.db.groups.find(query, public).sort(field).to_list()
 
 
@@ -341,6 +355,8 @@ async def start_gifting(group_id, owner_id, *, scheduled: bool = False) -> bool 
         ],
         projection={"gifting_started": 1},
     )
+
     if previous is None:
         return None
+
     return not previous.get("gifting_started", False)

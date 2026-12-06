@@ -27,9 +27,11 @@ async def create_new_group(
     draw_date = datetime.strptime(draw_date, "%Y-%m-%dT%H:%M").isoformat(
         timespec="minutes"
     )
+
     gift_date = datetime.strptime(gift_date, "%Y-%m-%dT%H:%M").isoformat(
         timespec="minutes"
     )
+
     draw_at = scheduled_time(draw_date)
     gift_at = scheduled_time(gift_date)
 
@@ -96,6 +98,7 @@ async def member_cards(group: GroupDocument, viewer_id: str) -> list[dict]:
 
     for uid in group["members"]:
         profile = profiles.get(uid)
+
         if not profile:
             continue
 

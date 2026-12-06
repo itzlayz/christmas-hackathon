@@ -28,6 +28,7 @@ async def groups_page(
     request: Request, code: str = "", user: dict = Depends(current_user)
 ):
     pending_invite = request.session.pop("invite_token", None)
+
     if pending_invite:
         return RedirectResponse(f"/invite/{pending_invite}", status_code=303)
 
@@ -57,9 +58,11 @@ async def new_group_page(request: Request, user: dict = Depends(current_user)):
 @router.get("/join/{code}")
 async def invitation(code: str):
     group = await get_group_by_code(code.strip().upper())
+
     token = group and (
         group.get("invite_token") or await prepare_invite_token(group["_id"])
     )
+
     if not token:
         raise HTTPException(404)
 
@@ -74,6 +77,7 @@ async def members_partial(
     user: dict = Depends(current_user),
 ):
     current_phase = group_phase(group)
+
     if phase and phase != current_phase:
         return Response(
             status_code=204, headers={"HX-Refresh": "true", "Cache-Control": "no-store"}
@@ -95,6 +99,7 @@ async def members_partial(
 def group_phase(group: dict) -> str:
     if group["status"] == "drawn" and not groups.gifting_is_open(group):
         return "waiting"
+
     return group["status"]
 
 
@@ -113,12 +118,15 @@ async def group_page(
     owner = group["owner_id"] == user["_id"]
     phase = group_phase(group)
     schedule_at = ""
+
     if phase in ("open", "waiting"):
         date = group["draw_date" if phase == "open" else "gift_date"]
+
         try:
             schedule_at = scheduled_time(date).isoformat()
         except ValueError:
             pass
+
     progress = (
         await get_progress(group_id)
         if owner and group["status"] in ("drawn", "revealed", "deleting")
@@ -126,6 +134,7 @@ async def group_page(
     )
 
     given = received = None
+
     if group["status"] in ("drawn", "revealed"):
         given = await get_given_pair(group_id, user["_id"])
         received = await get_received_pair(group_id, user["_id"])
@@ -236,10 +245,12 @@ async def delete_group(
     request: Request, background: BackgroundTasks, group: dict = Depends(group_owner)
 ):
     deleted = await delete_group_by_owner(group["_id"], group["owner_id"])
+
     if deleted is None:
         request.session[f"group_error:{group['_id']}"] = (
             "Группу можно удалить только после того, как все получат подарки."
         )
+
         return RedirectResponse(
             request.url_for("group_page", group_id=group["_id"]), 303
         )

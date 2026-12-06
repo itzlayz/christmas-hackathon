@@ -15,6 +15,7 @@ async def pair_is_active(group_id: str, pair_id: str) -> bool:
         },
         {"_id": 1},
     )
+
     return row is not None
 
 
@@ -80,6 +81,7 @@ async def get_incoming_pair(group_id, user_id) -> GiftPair | None:
 
 async def get_received_pair(group_id, user_id) -> ReceivedPair | None:
     pair = await get_incoming_pair(group_id, user_id)
+
     return {"id": pair["id"], "received": pair["received"]} if pair else None
 
 

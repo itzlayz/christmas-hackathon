@@ -40,6 +40,7 @@ def log_bot_error(task: asyncio.Task):
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     tasks = []
+
     try:
         await client.connect()
         tasks.append(asyncio.create_task(run_schedule()))

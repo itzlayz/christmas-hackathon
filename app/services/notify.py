@@ -34,6 +34,7 @@ async def notify_group(
     now = datetime.now(timezone.utc)
     group_id = group["_id"]
     details_by_user = details_by_user or {}
+
     updates = [
         UpdateOne(
             {"_id": f"{group_id}:{user_id}:{kind}:{text}"},
@@ -60,7 +61,9 @@ async def notify_group(
         )
         for user_id in group["members"]
     ]
+
     result = await client.db.notifications.bulk_write(updates, ordered=False)
+
     if result.upserted_count:
         _wake_delivery()
 
@@ -70,6 +73,7 @@ async def notify_group_deletion(group: dict) -> None:
         return
 
     members = set(group["members"])
+
     santas = {
         pair["receiver_id"]: pair["giver_id"]
         for pair in group.get("pairs", [])
@@ -77,6 +81,7 @@ async def notify_group_deletion(group: dict) -> None:
         and pair.get("giver_id") in members
         and pair.get("receiver_id") in members
     }
+
     profiles = await users.get_profiles(list(set(santas.values())))
     names = {user["_id"]: user["name"][:160] for user in profiles}
     await notify_group(
@@ -126,9 +131,11 @@ async def queue_chat(group_id: str, pair_id: str, user_id: str, sender_role: str
 async def deliver_claimed(event_id: str, due: dict, now: datetime) -> None:
     queue = client.db.notifications
     lease = now + timedelta(minutes=2)
+
     event = await queue.find_one_and_update(
         {"_id": event_id, **due}, {"$set": {"available_at": lease}}
     )
+
     if event is None:
         return
 
@@ -137,13 +144,17 @@ async def deliver_claimed(event_id: str, due: dict, now: datetime) -> None:
         "available_at": lease,
         "generation": event.get("generation"),
     }
+
     delay = await deliver_event(event, now)
+
     update = (
         {"available_at": delay}
         if delay is not None
         else {"pending": False, "available_at": now}
     )
+
     result = await queue.update_one(claim, {"$set": update})
+
     if result.matched_count == 0:
         await queue.update_one(
             {"_id": event_id, "available_at": lease},
@@ -159,13 +170,16 @@ async def deliver_pending(now: datetime) -> bool:
     queue = client.db.notifications
     due = {"pending": True, "available_at": {"$lte": now}}
     batch_size = 8
+
     rows = await (
         queue.find(due, {"_id": 1, "user_id": 1})
         .sort([("available_at", 1), ("_id", 1)])
         .limit(batch_size)
         .to_list()
     )
+
     by_user: dict[str, list[str]] = {}
+
     for row in rows:
         by_user.setdefault(row["user_id"], []).append(row["_id"])
 
@@ -176,6 +190,7 @@ async def deliver_pending(now: datetime) -> bool:
     await asyncio.gather(
         *(deliver_for_user(event_ids) for event_ids in by_user.values())
     )
+
     return len(rows) == batch_size
 
 
@@ -183,9 +198,11 @@ async def run_delivery():
     global _delivery_wakeup
     wakeup = asyncio.Event()
     _delivery_wakeup = wakeup
+
     try:
         while True:
             wakeup.clear()
+
             try:
                 if await deliver_pending(datetime.now(timezone.utc)):
                     continue
@@ -205,6 +222,7 @@ def notification_html(event: dict, url: str) -> str:
 
     title = event["text"]
     label = event.get("label")
+
     if label is None and title.startswith("<b>") and title.endswith("</b>"):
         title = title.removeprefix("<b>").removesuffix("</b>")
         prefix, marker, suffix = title.partition("<code>")
@@ -214,9 +232,11 @@ def notification_html(event: dict, url: str) -> str:
             label = suffix.removesuffix("</code>")
 
     body = f"<b>{escape(title)}</b>"
+
     if label:
         separator = " " if event["kind"] == "chat" else "\n"
         body += f"{separator}<code>{escape(label)}</code>"
+
     if details := event.get("details"):
         body += f"\n{escape(details)}"
 
@@ -229,6 +249,7 @@ async def deliver_event(event: dict, now: datetime) -> datetime | None:
 
     kind = event["kind"]
     group = None
+
     if kind == "deletion":
         user = await users.get_user(event["user_id"])
     else:
@@ -236,6 +257,7 @@ async def deliver_event(event: dict, now: datetime) -> datetime | None:
             users.get_user(event["user_id"]),
             groups.get_member(event["group_id"], event["user_id"]),
         )
+
     if not user or not user.get("chat_id"):
         return None
 
@@ -257,6 +279,7 @@ async def deliver_event(event: dict, now: datetime) -> datetime | None:
         return None
 
     url = Config.WEB_APP_URL.rstrip("/") + event["path"]
+
     try:
         sent = await notify(user["chat_id"], notification_html(event, url))
     except TelegramRetryAfter as exc:

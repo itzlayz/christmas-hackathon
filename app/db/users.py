@@ -22,6 +22,7 @@ async def create_user(email, password_hash, name, tg_token=None) -> UserDocument
 
     if tg_token:
         user["tg_token"] = tg_token
+
         user["tg_token_expires"] = datetime.now(timezone.utc).replace(
             microsecond=0
         ) + timedelta(minutes=15)
@@ -46,11 +47,13 @@ async def resolve_telegram_user(telegram_id: str, name: str) -> UserDocument | N
     users = client.db.users
     identity = {"telegram_id": telegram_id}
     existing = await users.find_one(identity)
+
     if existing:
         return existing
 
     link = {"chat_id": telegram_id, "telegram_id": {"$exists": False}}
     linked = await users.find(link).limit(2).to_list()
+
     if len(linked) > 1:
         return None
 
@@ -61,6 +64,7 @@ async def resolve_telegram_user(telegram_id: str, name: str) -> UserDocument | N
                 {"$set": identity},
                 return_document=ReturnDocument.AFTER,
             )
+
             return claimed or await users.find_one(identity)
 
         return await users.find_one_and_update(
@@ -97,6 +101,7 @@ async def create_telegram_login() -> str:
             "expires_at": datetime.now(timezone.utc) + timedelta(minutes=5),
         }
     )
+
     return token
 
 
@@ -109,6 +114,7 @@ async def confirm_telegram_login(token: str, telegram_id: int, name: str) -> boo
         {**_active_telegram_login(token), "telegram_id": {"$exists": False}},
         {"$set": {"telegram_id": telegram_id, "name": name}},
     )
+
     return bool(result.modified_count)
 
 
@@ -116,6 +122,7 @@ async def consume_telegram_login(token: str, telegram_id: int) -> bool:
     result = await client.db.telegram_logins.delete_one(
         {**_active_telegram_login(token), "telegram_id": telegram_id}
     )
+
     return bool(result.deleted_count)
 
 
@@ -185,6 +192,7 @@ async def update_user(
     user_id: str, name: str, avatar: str | None | EllipsisType = ...
 ) -> UserDocument | None:
     changes: dict[str, str | None] = {"name": name}
+
     if avatar is not ...:
         changes["avatar"] = avatar
 
@@ -205,6 +213,7 @@ async def can_join_groups(user_id: str) -> bool:
     user = await client.db.users.find_one(
         {"_id": user_id, "deleting": {"$ne": True}}, {"_id": 1}
     )
+
     return user is not None
 
 
@@ -214,6 +223,7 @@ async def get_profiles(user_ids) -> list[UserProfile]:
 
 async def get_member_profiles(user_ids) -> list[dict]:
     """имя и статус"""
+
     return await client.db.users.find(
         {"_id": {"$in": user_ids}},
         {
@@ -234,6 +244,7 @@ async def unbind_telegram(chat_id, *, opt_out: bool = False):
     chat_id = str(chat_id)
     selector: dict = {"chat_id": chat_id}
     changes: dict[str, bool | None] = {"chat_id": None}
+
     if opt_out:
         selector = {"$or": [selector, {"telegram_id": chat_id, "chat_id": None}]}
         changes["telegram_notifications_disabled"] = True

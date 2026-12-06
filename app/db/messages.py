@@ -25,6 +25,7 @@ async def save_message(group_id, pair_id, role, text) -> bool:
     if not await pair_is_active(group_id, pair_id):
         await client.db.messages.delete_one({"_id": message["_id"]})
         return False
+
     return True
 
 
@@ -42,8 +43,12 @@ async def get_messages(group_id, pair_id, *, include_ids=False) -> list[ChatMess
 async def mark_read(group_id, pair_id, message_ids):
     if message_ids:
         await client.db.messages.update_many(
-            {"group_id": group_id, "pair_id": pair_id, "_id": {"$in": message_ids},
-             "read": {"$ne": True}},
+            {
+                "group_id": group_id,
+                "pair_id": pair_id,
+                "_id": {"$in": message_ids},
+                "read": {"$ne": True},
+            },
             {"$set": {"read": True}},
         )
 
@@ -53,4 +58,5 @@ async def has_unread(group_id, pair_id, role) -> bool:
         {"group_id": group_id, "pair_id": pair_id, "role": role, "read": {"$ne": True}},
         {"_id": 1},
     )
+
     return row is not None

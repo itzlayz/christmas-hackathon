@@ -32,17 +32,21 @@ def verify_telegram_login(init_data: str) -> WebAppUser | None:
         return None
 
     age = datetime.now(timezone.utc) - data.auth_date
+
     if not timedelta(seconds=-30) <= age <= timedelta(minutes=5):
         return None
+
     return data.user
 
 
 async def import_telegram_avatar(user_id: str, telegram_id: int) -> None:
     bot = get_bot()
+
     try:
         photos = await bot.get_user_profile_photos(
             telegram_id, limit=1, request_timeout=5
         )
+
         if not photos.photos:
             return
 
@@ -51,7 +55,9 @@ async def import_telegram_avatar(user_id: str, telegram_id: int) -> None:
             for photo in photos.photos[0]
             if photo.file_size is None or 0 < photo.file_size <= MAX_AVATAR_BYTES
         )
+
         photo = max(sizes, key=lambda size: size.width * size.height, default=None)
+
         if photo is None:
             return
 
@@ -63,6 +69,7 @@ async def import_telegram_avatar(user_id: str, telegram_id: int) -> None:
 
     if len(data) > MAX_AVATAR_BYTES:
         return
+
     if data.startswith(b"\xff\xd8\xff"):
         mime = "image/jpeg"
     elif data.startswith(b"\x89PNG\r\n\x1a\n"):
@@ -79,6 +86,7 @@ async def register(email: str, password: str, name: str) -> str:
 
     # TODO: улучшить емаил валидацию
     local, _, domain = email.partition("@")
+
     if (
         not local
         or not domain
@@ -91,6 +99,7 @@ async def register(email: str, password: str, name: str) -> str:
         raise ValueError("Введите имя.")
 
     password_bytes = password.encode("utf-8")
+
     if len(password) < 8:
         raise ValueError("Пароль должен содержать не менее 8 символов.")
 
@@ -109,14 +118,17 @@ async def register(email: str, password: str, name: str) -> str:
 
 async def login(email: str, password: str) -> str | None:
     password_bytes = password.encode("utf-8")
+
     if not password_bytes or len(password_bytes) > max_bytes:
         return None
 
     user = await get_user_by_email(email.strip().lower())
+
     if not user:
         return None
 
     stored_hash = user.get("password_hash")
+
     if not isinstance(stored_hash, str):
         return None
 

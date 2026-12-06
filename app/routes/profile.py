@@ -67,6 +67,7 @@ async def update_profile(
     user: dict = Depends(current_user),
 ):
     name = name.strip()
+
     if not name:
         return render_profile(
             request, user, name=name, error="Введите имя.", status_code=422
@@ -74,6 +75,7 @@ async def update_profile(
 
     if avatar and avatar.filename:
         data = await avatar.read(MAX_UPLOAD_BYTES + 1)
+
         if len(data) > MAX_UPLOAD_BYTES:
             return render_profile(
                 request,
@@ -98,6 +100,7 @@ async def update_profile(
         raise HTTPException(404)
 
     request.session["notice"] = "Профиль обновлён."
+
     return RedirectResponse(request.url_for("profile_page"), status_code=303)
 
 
@@ -105,6 +108,7 @@ async def update_profile(
 async def delete_profile(request: Request, user: dict = Depends(current_user)):
     await delete_account(user)
     request.session.clear()
+
     return RedirectResponse("/login", status_code=303)
 
 

@@ -34,18 +34,21 @@ def webhook_secret() -> str:
 
 def app_keyboard() -> InlineKeyboardMarkup | None:
     url = Config.mini_app_url()
+
     if url is None:
         return None
 
     button = InlineKeyboardButton(
         text="Открыть Тайного Санту", web_app=WebAppInfo(url=url)
     )
+
     return InlineKeyboardMarkup(inline_keyboard=[[button]])
 
 
 @dispatcher.message(Command("app"))
 async def open_app(message: Message):
     keyboard = app_keyboard()
+
     if keyboard is None:
         return
 
@@ -70,15 +73,18 @@ async def start(message: Message, command: CommandObject):
     if command.args and command.args.startswith(LOGIN_PREFIX):
         token = command.args.removeprefix(LOGIN_PREFIX)
         login = await users.get_telegram_login(token)
+
         if login is None or "telegram_id" in login:
             await message.answer(
-                "<b>Открой новую ссылку со страницы входа.</b>", parse_mode=ParseMode.HTML
+                "<b>Открой новую ссылку со страницы входа.</b>",
+                parse_mode=ParseMode.HTML,
             )
             return
 
         button = InlineKeyboardButton(
             text="Подтвердить вход", callback_data=command.args
         )
+
         await message.answer(
             "<b>Подтверди вход в Тайного Санту, если ты сам открыл страницу входа.</b>",
             parse_mode=ParseMode.HTML,
@@ -88,17 +94,20 @@ async def start(message: Message, command: CommandObject):
 
     if command.args and command.args.startswith(INVITE_PREFIX):
         group = await get_group_by_invite(command.args.removeprefix(INVITE_PREFIX))
+
         if group is None:
             await message.answer("Ссылка-приглашение недействительна.")
             return
 
         link = f"{Config.WEB_APP_URL.rstrip('/')}/invite/{group['invite_token']}"
         text = "Вступить в группу"
+
         button = (
             InlineKeyboardButton(text=text, web_app=WebAppInfo(url=link))
             if Config.mini_app_url()
             else InlineKeyboardButton(text=text, url=link)
         )
+
         await message.answer(
             f"Тебя пригласили в группу «{group['name']}».",
             reply_markup=InlineKeyboardMarkup(inline_keyboard=[[button]]),
@@ -135,11 +144,13 @@ async def start(message: Message, command: CommandObject):
 )
 async def confirm_login(query: CallbackQuery):
     user = query.from_user
+
     confirmed = await users.confirm_telegram_login(
         query.data.removeprefix(LOGIN_PREFIX),
         user.id,
         telegram_display_name(user.first_name, user.last_name),
     )
+
     if confirmed:
         await query.answer("Вход подтверждён. Вернись в браузер.", show_alert=True)
     else:

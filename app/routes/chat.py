@@ -20,6 +20,7 @@ async def current_conversation(
         raise HTTPException(404)
 
     conversation = await get_conversation(group["_id"], user["_id"], role)
+
     if conversation is None:
         raise HTTPException(404)
 
@@ -52,7 +53,11 @@ async def chat_messages(
     return templates.TemplateResponse(
         request=request,
         name="partials/messages.html",
-        context={"messages": await conversation.history(read=request.headers.get("X-Chat-Visible") == "1")},
+        context={
+            "messages": await conversation.history(
+                read=request.headers.get("X-Chat-Visible") == "1"
+            )
+        },
     )
 
 
@@ -64,10 +69,12 @@ async def send_message(
     conversation: Conversation = Depends(current_conversation),
 ):
     text = text.strip()
+
     if not text:
         raise HTTPException(422)
 
     await conversation.send(text)
+
     if request.headers.get("HX-Request") == "true":
         return await chat_messages(request, conversation)
 

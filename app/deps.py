@@ -15,6 +15,7 @@ async def current_user(request: Request) -> dict:
 
     if request.method == "POST" or request.headers.get("HX-Request") != "true":
         await touch(user["_id"])
+
     return user
 
 

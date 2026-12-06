@@ -34,6 +34,7 @@ class Conversation:
 
     async def send(self, text: str):
         """отправляем сообщение и уведовляем"""
+
         if await messages.save_message(
             self.group_id, self.pair_id, self.sender_role, text
         ):
@@ -56,4 +57,5 @@ async def get_conversation(
         return None
 
     other_id = pair["giver_id"] if role == "santa" else pair["receiver_id"]
+
     return Conversation(group_id, pair["id"], sender_role, other_id)

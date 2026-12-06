@@ -41,6 +41,7 @@ async def wishlist_page(
     user: dict = Depends(current_user),
 ):
     wishlist = await wishlists.get_wishlist(group["_id"], user["_id"])
+
     return render_wishlist(
         request, group, user, wishlist, notice=request.session.pop("notice", None)
     )

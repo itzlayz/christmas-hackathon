@@ -15,6 +15,7 @@ def wishlist_draft(titles: list[str], urls: list[str], avoid: str) -> dict:
 
 def _check_length(value: str, field: str, label: str) -> None:
     limit = WISHLIST_LIMITS[field]
+
     if len(value.encode("utf-16-le", errors="surrogatepass")) // 2 > limit:
         raise ValueError(f"{label}: максимум {limit} символов.")
 

@@ -102,11 +102,13 @@ async def draw(request: Request, group: dict = Depends(group_owner)):
 async def start_gifting(request: Request, group: dict = Depends(group_owner)):
     group_id = group["_id"]
     started = await groups.start_gifting(group_id, group["owner_id"])
+
     if started is None:
         raise HTTPException(409)
 
     if started:
         wake_schedule()
+
     return RedirectResponse(request.url_for("group_page", group_id=group_id), 303)
 
 
@@ -116,6 +118,7 @@ async def gift_progress(request: Request, group: dict = Depends(group_owner)):
         raise HTTPException(404)
 
     progress = await pairs.get_progress(group["_id"])
+
     if progress is None:
         raise HTTPException(404)
 
@@ -135,10 +138,12 @@ async def gift_progress(request: Request, group: dict = Depends(group_owner)):
 @router.post("/reveal")
 async def reveal(request: Request, group: dict = Depends(group_owner)):
     group_id = group["_id"]
+
     if group["status"] != "revealed" and not await pairs.reveal_group(group_id):
         request.session[f"group_error:{group_id}"] = (
             "<b>Раскрыть Сант можно, когда все получат подарки.</b>"
         )
+
         return RedirectResponse(request.url_for("group_page", group_id=group_id), 303)
 
     return RedirectResponse(request.url_for("reveal_page", group_id=group_id), 303)
@@ -151,6 +156,7 @@ async def mark_bought(
     user: dict = Depends(current_user),
 ):
     group_id = group["_id"]
+
     if not await pairs.mark_bought(group_id, user["_id"]):
         raise HTTPException(409)
 
@@ -173,6 +179,7 @@ async def mark_received(
     user: dict = Depends(current_user),
 ):
     group_id = group["_id"]
+
     if not gifting_is_open(group):
         raise HTTPException(409)
 

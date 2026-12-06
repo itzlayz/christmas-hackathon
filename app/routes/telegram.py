@@ -19,14 +19,17 @@ async def telegram_webhook(request: Request):
         raise HTTPException(404)
 
     secret = request.headers.get("X-Telegram-Bot-Api-Secret-Token", "")
+
     if not compare_digest(secret.encode(), webhook_secret().encode()):
         raise HTTPException(403)
 
     bot = get_bot()
+
     try:
         update = Update.model_validate_json(await request.body(), context={"bot": bot})
     except ValidationError as exc:
         raise HTTPException(400) from exc
 
     await dispatcher.feed_update(bot, update)
+
     return Response(status_code=204)

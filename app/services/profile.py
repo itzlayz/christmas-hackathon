@@ -16,6 +16,7 @@ async def delete_account(user: UserDocument) -> None:
     await groups.remove_account_from_groups(user_id)
     await client.db.wishlists.delete_many({"user_id": user_id})
     await client.db.notifications.delete_many({"user_id": user_id})
+
     if telegram_id := user.get("telegram_id"):
         await client.db.telegram_logins.delete_many({"telegram_id": int(telegram_id)})
 

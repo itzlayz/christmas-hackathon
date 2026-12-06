@@ -24,6 +24,7 @@ NO_STORE = {"Cache-Control": "no-store"}
 
 def render_invite(request: Request, group, user, *, error=None, status_code=200):
     token = group["invite_token"]
+
     bot_link = (
         f"https://t.me/{Config.BOT_USERNAME}?start={INVITE_PREFIX}{token}"
         if Config.BOT_USERNAME
@@ -48,10 +49,12 @@ def render_invite(request: Request, group, user, *, error=None, status_code=200)
 @router.get("/invite/{token}")
 async def invite_page(request: Request, token: str):
     group = await get_group_by_invite(token)
+
     if group is None:
         raise HTTPException(404)
 
     user = await get_user(request.session.get("user_id"))
+
     if user and user["_id"] in group["members"]:
         return RedirectResponse(f"/groups/{group['_id']}", status_code=303)
 
@@ -64,6 +67,7 @@ async def invite_page(request: Request, token: str):
 @router.post("/invite/{token}/join")
 async def invite_join(request: Request, token: str, user: dict = Depends(current_user)):
     group = await get_group_by_invite(token)
+
     if group is None:
         raise HTTPException(404)
 
@@ -83,16 +87,19 @@ async def avatar(request: Request, user_id: str, viewer: dict = Depends(current_
         raise HTTPException(404)
 
     value = await get_avatar(user_id)
+
     if not value or not value.startswith("data:") or ";base64," not in value:
         raise HTTPException(404)
 
     header, _, encoded = value.partition(";base64,")
     mime = header.removeprefix("data:")
+
     if mime not in ("image/webp", "image/png", "image/jpeg"):
         raise HTTPException(404)
 
     etag = f'"{md5(encoded.encode()).hexdigest()}"'
     headers = {"ETag": etag, "Cache-Control": "private, max-age=60"}
+
     if request.headers.get("If-None-Match") == etag:
         return Response(status_code=304, headers=headers)
 

@@ -101,9 +101,11 @@ async def queue_trans_notif() -> None:
         **groups.public,
         **dict.fromkeys(STATUS_MESSAGES, 1),
     }
+
     async for group in client.db.groups.find(query, notification_fields):
         for field, (_, messages) in STATUS_MESSAGES.items():
             variant = group.get(field)
+
             if variant in messages:
                 await queue_notif(group, field, variant)
 
@@ -114,11 +116,13 @@ async def start_gifting(group: dict, now: datetime) -> None:
     ):
         if group.get("draw_notice_pending"):
             await queue_notif(group, "draw_notice_pending", True)
+
         await queue_notif(group, "gift_notice_pending", "scheduled")
 
 
 async def process_schedule(now: datetime) -> None:
     cutoff = format_schedule_time(now)
+
     due_draws, due_gifts = await asyncio.gather(
         groups.due_groups(
             "open",
@@ -128,6 +132,7 @@ async def process_schedule(now: datetime) -> None:
         ),
         groups.due_groups("drawn", "gift_date", cutoff, gifting_started={"$ne": True}),
     )
+
     for group in due_gifts:
         await start_gifting(group, now)
 
@@ -135,6 +140,7 @@ async def process_schedule(now: datetime) -> None:
         try:
             if scheduled_time(group["draw_date"]) > now:
                 continue
+
             await run_draw(group)
         except ValueError:
             await groups.block_scheduled_draw(group)
@@ -157,6 +163,7 @@ async def run_schedule() -> None:
     try:
         while True:
             wakeup.clear()
+
             try:
                 await process_schedule(datetime.now(timezone.utc))
             except Exception:
@@ -167,6 +174,7 @@ async def run_schedule() -> None:
                     SCHEDULE_INTERVAL
                     - datetime.now(timezone.utc).timestamp() % SCHEDULE_INTERVAL
                 )
+
                 await asyncio.wait_for(wakeup.wait(), timeout=delay)
             except TimeoutError:
                 pass

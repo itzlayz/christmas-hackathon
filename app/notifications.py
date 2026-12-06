@@ -14,13 +14,16 @@ _bot: Bot | None = None
 
 def get_bot() -> Bot:
     global _bot
+
     if _bot is None:
         _bot = Bot(Config.BOT_TOKEN)
+
     return _bot
 
 
 async def close_bot():
     global _bot
+
     if _bot is not None:
         await _bot.session.close()
         _bot = None
