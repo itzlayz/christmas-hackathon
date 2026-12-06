@@ -26,14 +26,17 @@
             rel="stylesheet"
             href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&amp;display=swap"
         >
-        <link rel="stylesheet" href="/static/css/style.css?v=14">
+        <link rel="stylesheet" href="/static/css/style.css?v=16">
     </head>
     <body{% if user %} data-presence{% endif %}>
         {% include "partials/art.html" %}
+        <div class="bokeh" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <canvas class="snow" aria-hidden="true"></canvas>
         <nav class="topbar" aria-label="{{ t('nav.main') }}">
             <div class="nav-inner">
                 <a class="brand" href="/groups">{{ icon('gift') }} {{ t('app.name') }}</a>
+
+                <div class="countdown" data-countdown><span>{{ t('nav.newyear') }}</span><time></time></div>
 
                 <img class="sprig" src="/static/images/fir-lights.webp" alt="" width="240" height="89">
 
@@ -78,5 +81,6 @@
 
         <script src="/static/js/app.js?v=16"></script>
         <script src="/static/js/snow.js?v=4" defer></script>
+        <script src="/static/js/newyear.js?v=1" defer></script>
     </body>
 </html>

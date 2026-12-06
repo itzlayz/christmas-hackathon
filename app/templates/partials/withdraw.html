@@ -1,0 +1,9 @@
+<details class="paper">
+    <summary>{{ t('withdraw.title') }}</summary>
+    <div class="flow">
+        <p>{{ t('withdraw.rules') }}</p>
+        <form method="post" action="/groups/{{ group.id }}/withdraw" data-confirm="{{ t('withdraw.confirm') }}">
+            <button class="text-button danger">{{ t('withdraw.btn') }}</button>
+        </form>
+    </div>
+</details>

@@ -5,7 +5,12 @@ from fastapi.responses import RedirectResponse, Response
 
 from app.config import Config
 
-from app.db.groups import can_delete_group, prepare_invite_token, list_groups
+from app.db.groups import (
+    can_delete_group,
+    prepare_invite_token,
+    list_groups,
+    get_withdrawals,
+)
 from app.db.groups import get_group_by_code
 
 from app.db.groups import delete_group as delete_group_by_owner
@@ -18,7 +23,12 @@ from app.views import templates
 
 from app.services import groups
 from app.services.groups import member_cards
-from app.services.notify import notify_group_deletion
+
+from app.i18n import LocalizedError
+
+from app.services.notify import notify_group_deletion, notify_withdrawal
+
+from app.services.withdraw import withdraw_member, withdrawal_notes
 from app.services.schedule_time import scheduled_time
 
 router = APIRouter()
@@ -117,6 +127,10 @@ async def group_page(
     invite_token = group.get("invite_token") or await prepare_invite_token(group_id)
 
     owner = group["owner_id"] == user["_id"]
+    group["withdrawals"] = await get_withdrawals(group_id)
+    withdraw_notes = withdrawal_notes(group, user["_id"], t)
+    group_view = dict(group, id=group_id)
+    group_view.pop("withdrawals", None)
     phase = group_phase(group)
     schedule_at = ""
 
@@ -158,7 +172,7 @@ async def group_page(
         request=request,
         name="groups/detail.html",
         context={
-            "group": dict(group, id=group_id),
+            "group": group_view,
             "user": {"name": user["name"]},
             "members": members,
             "invite_link": f"{Config.WEB_APP_URL.rstrip('/')}/invite/{invite_token}",
@@ -173,6 +187,7 @@ async def group_page(
             "has_recipient": given is not None,
             "has_santa": received is not None,
             "received": bool(received and received["received"]),
+            "withdraw_notes": withdraw_notes,
         },
     )
 
@@ -289,3 +304,25 @@ async def delete_exclusion(
         request.session[f"group_error:{group_id}"] = str(exc)
 
     return RedirectResponse(request.url_for("group_page", group_id=group_id), 303)
+
+
+@router.post("/groups/{group_id}/withdraw")
+async def withdraw(
+    request: Request,
+    background: BackgroundTasks,
+    group: dict = Depends(group_member),
+    user: dict = Depends(current_user),
+):
+    try:
+        result = await withdraw_member(group["_id"], user["_id"])
+    except LocalizedError as error:
+        request.session[f"group_error:{group['_id']}"] = t(error.key, **error.params)
+
+        return RedirectResponse(
+            request.url_for("group_page", group_id=group["_id"]), status_code=303
+        )
+
+    background.add_task(notify_withdrawal, result["group"], result["record"])
+    request.session["notice"] = t("notice.withdrew")
+
+    return RedirectResponse(request.url_for("groups_page"), status_code=303)

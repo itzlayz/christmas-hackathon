@@ -48,6 +48,12 @@ async def create_group(
     return group
 
 
+async def get_withdrawals(group_id: str) -> list[dict]:
+    row = await client.db.groups.find_one({"_id": group_id}, {"withdrawals": 1})
+
+    return row.get("withdrawals", []) if row else []
+
+
 async def get_group(group_id) -> GroupDocument | None:
     return await client.db.groups.find_one({"_id": group_id}, public)
 

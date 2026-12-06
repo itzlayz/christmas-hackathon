@@ -56,6 +56,8 @@ class GiftPair(ReceivedPair):
     receiver_id: str
     bought: bool
     cancelled: NotRequired[bool]
+    withdrawn: NotRequired[bool]
+    from_withdrawal: NotRequired[bool]
 
 
 class GiftProgress(TypedDict):

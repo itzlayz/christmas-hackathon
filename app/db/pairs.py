@@ -145,3 +145,31 @@ async def get_revealed_pairs(group_id) -> list[GiftPair] | None:
     )
 
     return [pair for pair in row["pairs"] if not pair.get("cancelled")] if row else None
+
+
+async def get_group_with_pairs(group_id) -> dict | None:
+    return await client.db.groups.find_one({"_id": group_id})
+
+
+async def apply_withdrawal(
+    group: dict, leaver_id: str, pairs: list, record: dict
+) -> bool:
+    result = await client.db.groups.update_one(
+        {
+            "_id": group["_id"],
+            "status": "drawn",
+            "members": group["members"],
+            "pairs": group["pairs"],
+            "owner_id": {"$ne": leaver_id},
+        },
+        {
+            "$set": {"pairs": pairs},
+            "$pull": {
+                "members": leaver_id,
+                "exclusions": {"$or": [{"a": leaver_id}, {"b": leaver_id}]},
+            },
+            "$push": {"withdrawals": record},
+        },
+    )
+
+    return bool(result.modified_count)

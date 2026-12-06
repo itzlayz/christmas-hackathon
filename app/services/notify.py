@@ -1,5 +1,6 @@
 import asyncio
 import logging
+
 from datetime import datetime, timedelta, timezone
 from html import escape
 
@@ -9,6 +10,7 @@ from pymongo import UpdateOne
 from app.config import Config
 
 from app.db import client, groups, messages, users
+
 from app.i18n import DEFAULT, normalize, tr
 from app.notifications import notify
 
@@ -29,6 +31,7 @@ async def notify_group(
     expires_at=None,
     details_key: str | None = None,
     details_by_user: dict[str, str] | None = None,
+    only: set[str] | None = None,
 ):
     if not Config.BOT_USERNAME or not group["members"]:
         return
@@ -65,12 +68,36 @@ async def notify_group(
             upsert=True,
         )
         for user_id in group["members"]
+        if only is None or user_id in only
     ]
+
+    if not updates:
+        return
 
     result = await client.db.notifications.bulk_write(updates, ordered=False)
 
     if result.upserted_count:
         _wake_delivery()
+
+
+async def notify_withdrawal(group: dict, record: dict) -> None:
+    """увед тем кого задел выход человека, и увед организатору"""
+
+    affected = {
+        record[k]
+        for k in ("giver_id", "receiver_id", "swap_giver_id", "swap_receiver_id")
+        if record.get(k)
+    }
+
+    affected.add(group["owner_id"])
+    affected.discard(record["user_id"])
+
+    await notify_group(
+        {**group, "members": [m for m in group["members"] if m != record["user_id"]]},
+        "notif.withdrawal",
+        kind=f"withdrawal-{record['user_id']}",
+        only=affected,
+    )
 
 
 async def notify_group_deletion(group: dict) -> None:
@@ -205,6 +232,7 @@ async def deliver_pending(now: datetime) -> bool:
 
 async def run_delivery():
     global _delivery_wakeup
+
     wakeup = asyncio.Event()
     _delivery_wakeup = wakeup
 

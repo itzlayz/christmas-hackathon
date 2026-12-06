@@ -259,5 +259,21 @@
   "js.tg_link_expired": "The link has expired. Refresh the page to get a new one.",
   "js.tg_account_failed": "Couldn't pick an account. Log in with email.",
   "js.tg_waiting": "Waiting for confirmation…",
-  "js.tg_check_failed": "Couldn't check the login. Trying again…"
+  "js.tg_check_failed": "Couldn't check the login. Trying again…",
+  "withdraw.title": "Can't take part anymore?",
+  "withdraw.rules": "If someone leaves, the app tries to reassign gifts so everyone still has one recipient. If exclusions prevent that, the affected people will be notified and the organizer can help resolve it. Only each giver can see their own recipient. A gift already bought can be returned, kept, or discussed with the organizer. Refunds are not automatic. You cannot rejoin after the draw.",
+  "withdraw.btn": "Leave the exchange",
+  "withdraw.confirm": "Leave the exchange? You can't rejoin after the draw.",
+  "notice.withdrew": "You left the exchange.",
+  "err.withdraw_state": "You can only leave while gifts are being exchanged.",
+  "err.withdraw_owner": "The organizer can't leave the exchange.",
+  "err.withdraw_changed": "The group changed at the same moment. Try again.",
+  "withdraw.note_giver": "{name} left the exchange. You now give to someone else: open My recipient.",
+  "withdraw.note_giver_bought": "If you had already bought a gift for {name}, you can return it, keep it, or ask the organizer about passing it on.",
+  "withdraw.note_unresolved": "{name} left, and the app could not find an automatic replacement. The organizer can help resolve it.",
+  "withdraw.note_swapped": "Because a participant left, your recipient changed. Open My recipient.",
+  "withdraw.note_receiver": "Your Secret Santa changed because a participant left.",
+  "notif.withdrawal": "A participant left the exchange. Open the group to see what changes for you.",
+  "nav.newyear": "New Year",
+  "withdraw.owner_summary": "A participant left the exchange. The app updated assignments; the organizer cannot see who is paired with whom."
 }

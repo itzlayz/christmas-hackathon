@@ -9,6 +9,9 @@
     {% set waiting = group.status == 'drawn' and gifting_open is sameas false %}
     
     {{ heading(group.name, '/groups', t('common.my_groups'), t('detail.stage.deleting') if deleting else (t('detail.stage.open') if open else (t('detail.stage.revealed') if revealed else (t('detail.stage.waiting') if waiting else t('detail.stage.gifting'))))) }}
+    {% for note in withdraw_notes %}
+        <p class="withdraw-note" role="status">{{ note }}</p>
+    {% endfor %}
     <section class="paper stage">
         <button type="button" class="stage-gift" aria-label="{{ t('detail.gift_aria') }}">
             <img src="/static/images/gift-box.webp" width="240" height="239" alt="">
@@ -116,6 +119,9 @@
                         </form>
                     </div>
                 </details>
+            {% endif %}
+            {% if group.status == 'drawn' and not is_owner %}
+                {% include "partials/withdraw.html" %}
             {% endif %}
             {% if can_delete and deleting %}
                 {% include "partials/delete_group.html" %}

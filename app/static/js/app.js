@@ -83,6 +83,7 @@ confirmation.addEventListener("submit", (event) => {
         if (drawPreview && !motion.matches) {
             animateDraw();
             drawTimer = setTimeout(() => {
+                window.celebrate?.();
                 drawPreview.close();
                 submitConfirmed(form, submitter);
             }, 1300);
@@ -198,6 +199,7 @@ function scatterSnow(button) {
         flake.style.setProperty("--y", (Math.sin(angle) * radius - 24) + "px");
         burst.append(flake);
     }
+    window.celebrate?.(left + width / 2, top + height / 2);
     setTimeout(() => burst.remove(), 800);
 }
 

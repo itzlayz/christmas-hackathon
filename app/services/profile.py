@@ -13,8 +13,10 @@ MAX_UPLOAD_PIXELS = 25_000_000
 
 async def delete_account(user: UserDocument) -> None:
     user_id = user["_id"]
+
     await client.db.users.update_one({"_id": user_id}, {"$set": {"deleting": True}})
     await groups.remove_account_from_groups(user_id)
+
     await client.db.wishlists.delete_many({"user_id": user_id})
     await client.db.notifications.delete_many({"user_id": user_id})
 
@@ -31,8 +33,10 @@ def prepare_avatar(data: bytes) -> str:
                 raise ValueError("Image exceeds the pixel limit")
 
             ImageOps.exif_transpose(image, in_place=True)
+
             image.thumbnail((256, 256), Image.Resampling.LANCZOS)
             mode = "RGBA" if image.has_transparency_data else "RGB"
+
             with image.convert(mode) as avatar, BytesIO() as output:
                 avatar.save(output, format="WEBP", quality=85)
                 encoded = b64encode(output.getvalue()).decode("ascii")
