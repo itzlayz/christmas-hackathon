@@ -3,6 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 
 from app.deps import current_user, group_member
+from app.i18n import translate as t
 from app.services import wishlists
 from app.views import templates
 
@@ -73,4 +74,6 @@ async def save_wishlist(
     if wishlist is None:
         raise HTTPException(404)
 
-    return render_wishlist(request, group, user, wishlist, notice="Вишлист сохранён.")
+    return render_wishlist(
+        request, group, user, wishlist, notice=t("notice.wishlist_saved")
+    )

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ group.name }} · Тайный Санта{% endblock %}
+{% block title %}{{ group.name }} · {{ t('app.name') }}{% endblock %}
 {% block width %}wide{% endblock %}
 {% from "partials/members.html" import stack, roster %}
 {% block content %}
@@ -8,79 +8,79 @@
     {% set deleting = group.status == 'deleting' %}
     {% set waiting = group.status == 'drawn' and gifting_open is sameas false %}
     
-    {{ heading(group.name, '/groups', 'Мои группы', 'Удаление группы' if deleting else ('Набор участников' if open else ('Пары раскрыты' if revealed else ('Подготовка подарков' if waiting else 'Обмен подарками')))) }}
+    {{ heading(group.name, '/groups', t('common.my_groups'), t('detail.stage.deleting') if deleting else (t('detail.stage.open') if open else (t('detail.stage.revealed') if revealed else (t('detail.stage.waiting') if waiting else t('detail.stage.gifting'))))) }}
     <section class="paper stage">
-        <button type="button" class="stage-gift" aria-label="Нажать на подарок и рассыпать снежинки">
+        <button type="button" class="stage-gift" aria-label="{{ t('detail.gift_aria') }}">
             <img src="/static/images/gift-box.webp" width="240" height="239" alt="">
-            <span>Нажми на подарок</span>
+            <span>{{ t('detail.gift_tap') }}</span>
         </button>
         <div class="flow">
             {{ stack(members) }}
             {% if deleting %}
-                <h2>Группа удаляется</h2>
+                <h2>{{ t('detail.deleting') }}</h2>
             {% elif open and is_owner and members|length < 3 %}
-                <h2>Пригласи участников</h2>
-                <p class="muted">Для жеребьёвки нужны трое. Сейчас в группе {{ members|length }}.</p>
-                <a class="action primary" href="#invitation">Пригласить в группу</a>
+                <h2>{{ t('detail.invite_h') }}</h2>
+                <p class="muted">{{ t('detail.need_three', count=members|length) }}</p>
+                <a class="action primary" href="#invitation">{{ t('detail.invite_btn') }}</a>
             {% elif open and is_owner %}
-                <h2>Все в сборе!</h2>
-                <p class="muted">Можно подождать до {{ group.draw_date | replace('T', ' ') }} или узнать своего получателя уже сейчас.</p>
-                <form method="post" action="/groups/{{ group.id }}/draw" data-confirm="Начать жеребьёвку сейчас?" data-draw>
-                    <button class="action primary">{{ icon('bolt') }} Начать жеребьёвку сейчас</button>
+                <h2>{{ t('detail.all_here') }}</h2>
+                <p class="muted">{{ t('detail.all_here_text', date=group.draw_date | replace('T', ' ')) }}</p>
+                <form method="post" action="/groups/{{ group.id }}/draw" data-confirm="{{ t('detail.draw_confirm') }}" data-draw>
+                    <button class="action primary">{{ icon('bolt') }} {{ t('detail.draw_now') }}</button>
                 </form>
             {% elif open %}
-                <h2>До жеребьёвки</h2>
-                <p class="muted">Подскажи своему Санте, какой подарок тебя порадует.</p>
-                <a class="action primary" href="/groups/{{ group.id }}/wishlist">{{ icon('list') }} Заполнить вишлист</a>
+                <h2>{{ t('detail.before_draw') }}</h2>
+                <p class="muted">{{ t('detail.before_draw_text') }}</p>
+                <a class="action primary" href="/groups/{{ group.id }}/wishlist">{{ icon('list') }} {{ t('detail.fill_wishlist') }}</a>
             {% elif revealed %}
-                <h2>Санты раскрыты</h2>
-                <a class="action primary" href="/groups/{{ group.id }}/reveal">{{ icon('eye') }} Кто кому дарил</a>
+                <h2>{{ t('detail.revealed_h') }}</h2>
+                <a class="action primary" href="/groups/{{ group.id }}/reveal">{{ icon('eye') }} {{ t('detail.who_gave') }}</a>
             {% elif waiting and is_owner %}
-                <h2>Время выбирать подарки</h2>
-                <p class="muted">Если подарки уже готовы, можно начать вручение досрочно.</p>
-                <form method="post" action="/groups/{{ group.id }}/gifting/start" data-confirm="Начать вручение досрочно?">
-                    <button class="action primary">{{ icon('gift') }} Начать вручение досрочно</button>
+                <h2>{{ t('detail.pick_gifts') }}</h2>
+                <p class="muted">{{ t('detail.pick_gifts_owner') }}</p>
+                <form method="post" action="/groups/{{ group.id }}/gifting/start" data-confirm="{{ t('detail.gifting_confirm') }}">
+                    <button class="action primary">{{ icon('gift') }} {{ t('detail.gifting_early') }}</button>
                 </form>
             {% else %}
-                <h2>{{ 'Время выбирать подарки' if waiting else 'Время дарить подарки!' }}</h2>
+                <h2>{{ t('detail.pick_gifts') if waiting else t('detail.give_gifts') }}</h2>
                 {% if has_recipient %}
-                    <p class="muted">{{ 'Посмотри пожелания получателя и выбери подарок.' if waiting else 'Отмечай покупки и получение подарков, чтобы организатор видел, как идёт обмен.' }}</p>
-                    <a class="action primary" href="/groups/{{ group.id }}/recipient">{{ icon('gift') }} Мой получатель</a>
+                    <p class="muted">{{ t('detail.waiting_text') if waiting else t('detail.gifting_text') }}</p>
+                    <a class="action primary" href="/groups/{{ group.id }}/recipient">{{ icon('gift') }} {{ t('detail.my_recipient') }}</a>
                 {% else %}
-                    <p class="muted">Назначение получателя отменено.</p>
+                    <p class="muted">{{ t('detail.no_recipient') }}</p>
                 {% endif %}
             {% endif %}
         </div>
     </section>
     <dl class="facts">
         <div>
-            <dt>{{ icon('wallet') }} Бюджет</dt><dd class="text-info">{{ group.budget }} ₸</dd>
+            <dt>{{ icon('wallet') }} {{ t('detail.budget') }}</dt><dd class="text-info">{{ group.budget }} ₸</dd>
         </div>
         <div>
-            <dt>{{ icon('calendar') }} Жеребьёвка</dt><dd class="text-info">{{ group.draw_date | replace('T', ' ') }}</dd>
+            <dt>{{ icon('calendar') }} {{ t('detail.draw') }}</dt><dd class="text-info">{{ group.draw_date | replace('T', ' ') }}</dd>
         </div>
         <div>
-            <dt>{{ icon('gift') }} Вручение</dt><dd class="text-info">{{ group.gift_date | replace('T', ' ') }}</dd>
+            <dt>{{ icon('gift') }} {{ t('detail.gifting') }}</dt><dd class="text-info">{{ group.gift_date | replace('T', ' ') }}</dd>
         </div>
     </dl>
     <div class="columns">
         <div class="flow">
             {% if not deleting and (not open or is_owner) %}
-                <nav class="tiles" aria-label="Мой обмен">
+                <nav class="tiles" aria-label="{{ t('detail.my_exchange') }}">
                     {% if has_recipient %}
-                        <a href="/groups/{{ group.id }}/recipient">{{ icon('gift') }} Мой получатель</a>
+                        <a href="/groups/{{ group.id }}/recipient">{{ icon('gift') }} {{ t('detail.my_recipient') }}</a>
                     {% endif %}
                     {% if has_santa %}
-                        <a href="/groups/{{ group.id }}/chat/santa">{{ icon('chat') }} Чат с Сантой</a>
+                        <a href="/groups/{{ group.id }}/chat/santa">{{ icon('chat') }} {{ t('detail.chat_santa') }}</a>
                     {% endif %}
-                    <a href="/groups/{{ group.id }}/wishlist">{{ icon('list') }} Мой вишлист</a>
+                    <a href="/groups/{{ group.id }}/wishlist">{{ icon('list') }} {{ t('detail.my_wishlist') }}</a>
                 </nav>
             {% endif %}
             {% if open %}
                 {% include "partials/invitation.html" %}
             {% elif has_santa and not waiting and (not revealed or received) %}
                 <section class="paper flow">
-                    <h2>Мой подарок</h2>
+                    <h2>{{ t('detail.my_gift') }}</h2>
                     {% include "partials/my_gift.html" %}
                 </section>
             {% endif %}
@@ -92,27 +92,27 @@
             {{ roster(members, group.id, phase, schedule_at) }}
             {% if open and is_owner %}
                 <details class="paper" {% if exclusions or error %}open{% endif %}>
-                    <summary>Исключения</summary>
+                    <summary>{{ t('detail.exclusions') }}</summary>
                     <div class="flow">
-                        <p>Укажи, кто не должен дарить подарки друг другу. Для семьи добавь каждую пару её участников.</p>
+                        <p>{{ t('detail.exclusions_text') }}</p>
                         {% for e in exclusions %}
                             <form method="post" action="/groups/{{ group.id }}/exclusions/{{ e.id }}/delete" class="row-link">
-                                <span>{{ e.a }} и {{ e.b }}</span><button class="text-button danger">Убрать</button>
+                                <span>{{ t('detail.exclusion_pair', a=e.a, b=e.b) }}</span><button class="text-button danger">{{ t('detail.remove') }}</button>
                             </form>
                         {% endfor %}
                         <form method="post" action="/groups/{{ group.id }}/exclusions" class="flow">
                             {% for field in ["a", "b"] %}
                                 <label>
-                                    {{ 'Первый участник' if loop.first else 'Второй участник' }}
+                                    {{ t('detail.first_member') if loop.first else t('detail.second_member') }}
                                     <select name="{{ field }}" required>
-                                        <option value="">Выбери участника</option>
+                                        <option value="">{{ t('detail.pick_member') }}</option>
                                         {% for m in members %}
                                             <option value="{{ m.id }}">{{ m.name }}</option>
                                         {% endfor %}
                                     </select>
                                 </label>
                             {% endfor %}
-                            <button class="action secondary">Добавить исключение</button>
+                            <button class="action secondary">{{ t('detail.add_exclusion') }}</button>
                         </form>
                     </div>
                 </details>
@@ -127,7 +127,7 @@
             <div class="draw-ring" aria-hidden="true">
                 <img src="/static/images/gift-box.webp" width="240" height="239" alt="">
             </div>
-            <h2 id="draw-label">Жеребьёвка…</h2>
+            <h2 id="draw-label">{{ t('detail.drawing') }}</h2>
         </dialog>
     {% endif %}
 {% endblock %}

@@ -13,6 +13,7 @@ class UserDocument(UserProfile):
 
     avatar: str | None
     chat_id: str | None
+    lang: NotRequired[str]
     telegram_id: NotRequired[str]
     telegram_notifications_disabled: NotRequired[bool]
 

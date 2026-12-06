@@ -5,6 +5,7 @@ from PIL import Image, ImageOps
 
 from app.db import client, groups, users
 from app.db.types import UserDocument
+from app.i18n import LocalizedError
 
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024
 MAX_UPLOAD_PIXELS = 25_000_000
@@ -36,8 +37,6 @@ def prepare_avatar(data: bytes) -> str:
                 avatar.save(output, format="WEBP", quality=85)
                 encoded = b64encode(output.getvalue()).decode("ascii")
     except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as exc:
-        raise ValueError(
-            "Выбери исправное фото PNG или JPEG до 25 мегапикселей."
-        ) from exc
+        raise LocalizedError("err.avatar_invalid") from exc
 
     return f"data:image/webp;base64,{encoded}"

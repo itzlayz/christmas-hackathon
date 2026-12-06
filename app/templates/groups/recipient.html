@@ -1,30 +1,30 @@
 {% extends "base.html" %}
-{% block title %}Мой получатель · Тайный Санта{% endblock %}
+{% block title %}{{ t('detail.my_recipient') }} · {{ t('app.name') }}{% endblock %}
 {% block content %}
-    {{ heading(recipient.name, '/groups/' ~ group.id, 'К группе', 'Ты даришь подарок') }}
+    {{ heading(recipient.name, '/groups/' ~ group.id, t('common.to_group'), t('recipient.context')) }}
     <section class="paper flow">
-        <h2>Пожелания</h2>
+        <h2>{{ t('recipient.wishes') }}</h2>
         
         <ul class="lines">
             {% for w in wishlist["items"] %}
                 <li>
                     {{ w.title }}
                     {% if w.url %}
-                        · <a href="{{ w.url }}" target="_blank" rel="noopener noreferrer">Посмотреть подарок</a>
+                        · <a href="{{ w.url }}" target="_blank" rel="noopener noreferrer">{{ t('recipient.view_gift') }}</a>
                     {% endif %}
                 </li>
             {% else %}
                 <li class="muted">
-                    Получатель пока не добавил желания.
+                    {{ t('recipient.no_wishes') }}
                 </li>
             {% endfor %}
         </ul>
 
-        <h2>Что не дарить</h2>
+        <h2>{{ t('recipient.avoid') }}</h2>
 
-        <p class="preserve">{{ wishlist.avoid or "Получатель ничего не указал." }}</p>
+        <p class="preserve">{{ wishlist.avoid or t('recipient.no_avoid') }}</p>
         {% include "partials/bought.html" %}
 
-        <a class="action chat-recipient secondary" href="/groups/{{ group.id }}/chat/recipient">Спросить анонимно</a>
+        <a class="action chat-recipient secondary" href="/groups/{{ group.id }}/chat/recipient">{{ t('recipient.ask') }}</a>
     </section>
 {% endblock %}

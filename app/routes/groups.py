@@ -13,6 +13,7 @@ from app.db.groups import delete_group as delete_group_by_owner
 from app.db.pairs import get_given_pair, get_progress, get_received_pair
 
 from app.deps import current_user, group_member, group_owner
+from app.i18n import translate as t
 from app.views import templates
 
 from app.services import groups
@@ -144,8 +145,8 @@ async def group_page(
         [
             {
                 "id": groups.exclusion_id(e),
-                "a": names.get(e["a"], "Участник"),
-                "b": names.get(e["b"], "Участник"),
+                "a": names.get(e["a"], t("common.participant")),
+                "b": names.get(e["b"], t("common.participant")),
             }
             for e in group["exclusions"]
         ]
@@ -202,7 +203,7 @@ async def create_group(
             status_code=400,
         )
 
-    request.session["notice"] = "Группа создана. Приглашай участников!"
+    request.session["notice"] = t("notice.group_created")
 
     return RedirectResponse(
         request.url_for("groups_page").include_query_params(code=code),
@@ -233,7 +234,7 @@ async def join_group(
             status_code=400,
         )
 
-    request.session["notice"] = "Ты успешно присоединился к группе."
+    request.session["notice"] = t("notice.joined")
 
     return RedirectResponse(
         request.url_for("group_page", group_id=group["_id"]), status_code=303
@@ -247,16 +248,14 @@ async def delete_group(
     deleted = await delete_group_by_owner(group["_id"], group["owner_id"])
 
     if deleted is None:
-        request.session[f"group_error:{group['_id']}"] = (
-            "Группу можно удалить только после того, как все получат подарки."
-        )
+        request.session[f"group_error:{group['_id']}"] = t("err.delete_wait")
 
         return RedirectResponse(
             request.url_for("group_page", group_id=group["_id"]), 303
         )
 
     background.add_task(notify_group_deletion, deleted)
-    request.session["notice"] = "Группа удалена."
+    request.session["notice"] = t("notice.group_deleted")
 
     return RedirectResponse(request.url_for("groups_page"), status_code=303)
 

@@ -18,6 +18,7 @@ from app.bot import bot
 
 from app.config import Config
 from app.db import client
+from app.i18n import LanguageMiddleware
 
 from app.notifications import close_bot
 from app.services.notify import run_delivery
@@ -71,6 +72,7 @@ def include_routers(app: FastAPI):
 
 
 app = FastAPI(lifespan=lifespan)
+app.add_middleware(LanguageMiddleware)
 app.add_middleware(SessionMiddleware, secret_key=Config.SECRET_KEY)
 
 

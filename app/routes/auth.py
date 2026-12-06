@@ -7,6 +7,8 @@ from pydantic import BaseModel, Field
 from app.bot.bot import LOGIN_PREFIX
 from app.config import Config
 from app.db import users
+from app.i18n import translate as t
+from app.i18n import normalize
 
 from app.views import templates
 from app.services import auth
@@ -19,10 +21,19 @@ class TelegramLogin(BaseModel):
     init_data: str = Field(min_length=1, max_length=16384)
 
 
-def set_user_session(request: Request, user_id: str) -> None:
+async def set_user_session(request: Request, user_id: str) -> None:
     invite = request.session.get("invite_token")
+    chosen = request.session.get("lang")
+    stored = (await users.get_user(user_id) or {}).get("lang")
+
+    lang = chosen or stored or request.state.lang
+
     request.session.clear()
     request.session["user_id"] = user_id
+    request.session["lang"] = lang
+
+    if lang != stored:
+        await users.set_lang(user_id, lang)
 
     if invite:
         request.session["invite_token"] = invite
@@ -33,7 +44,7 @@ async def finish_telegram_login(
 ) -> Response:
     await users.connect_telegram_on_login(user_id, str(telegram_id))
     await auth.import_telegram_avatar(user_id, telegram_id)
-    set_user_session(request, user_id)
+    await set_user_session(request, user_id)
 
     return Response(status_code=204, headers=NO_STORE)
 
@@ -65,11 +76,11 @@ async def login(
         return templates.TemplateResponse(
             request=request,
             name="auth/login.html",
-            context={"error": "Неверная почта или пароль."},
+            context={"error": t("err.login_bad")},
             status_code=401,
         )
 
-    set_user_session(request, user_id)
+    await set_user_session(request, user_id)
 
     return RedirectResponse("/groups", status_code=303)
 
@@ -91,7 +102,7 @@ async def register(
             status_code=400,
         )
 
-    set_user_session(request, user_id)
+    await set_user_session(request, user_id)
 
     return RedirectResponse("/groups", status_code=303)
 
@@ -103,8 +114,11 @@ async def telegram_login_page(request: Request):
 
     token = request.session.get("telegram_login")
 
-    if not token or await users.get_telegram_login(token) is None:
-        token = await users.create_telegram_login()
+    login = await users.get_telegram_login(token) if token else None
+    lang = normalize(request.state.lang)
+
+    if login is None or normalize(login.get("lang")) != lang:
+        token = await users.create_telegram_login(lang)
         request.session["telegram_login"] = token
 
     return templates.TemplateResponse(
@@ -159,13 +173,13 @@ async def telegram_login(request: Request, payload: TelegramLogin):
     telegram_user = auth.verify_telegram_login(payload.init_data)
 
     if telegram_user is None:
-        raise HTTPException(401, "Заново открой Mini App через бота и повтори вход.")
+        raise HTTPException(401, t("err.tg_reopen"))
 
     name = auth.telegram_display_name(telegram_user.first_name, telegram_user.last_name)
     user = await users.resolve_telegram_user(str(telegram_user.id), name)
 
     if user is None:
-        raise HTTPException(409, "Не удалось выбрать аккаунт. Войди по почте.")
+        raise HTTPException(409, t("err.tg_account"))
 
     return await finish_telegram_login(request, user["_id"], telegram_user.id)
 

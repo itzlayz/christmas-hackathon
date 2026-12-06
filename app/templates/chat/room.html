@@ -1,14 +1,14 @@
 {% extends "base.html" %}
 
-{% block title %}Анонимный чат · Тайный Санта{% endblock %}
+{% block title %}{{ t('chat.title') }} · {{ t('app.name') }}{% endblock %}
 {% block content %}
 
-    {{ heading('Мой Санта' if role == 'santa' else 'Мой получатель', '/groups/' ~ group.id, 'К группе', 'Анонимный чат') }}
+    {{ heading(t('chat.my_santa') if role == 'santa' else t('chat.my_recipient'), '/groups/' ~ group.id, t('common.to_group'), t('chat.title')) }}
     <section class="paper conversation">
         <div
             id="messages"
             tabindex="0"
-            aria-label="Сообщения"
+            aria-label="{{ t('chat.messages') }}"
             hx-get="/groups/{{ group.id }}/chat/{{ role }}/messages"
             hx-trigger="load, every 3s"
             hx-sync="closest section:drop"
@@ -28,13 +28,13 @@
         >
             <input
                 name="text"
-                aria-label="Сообщение"
-                placeholder="Сообщение"
+                aria-label="{{ t('chat.placeholder') }}"
+                placeholder="{{ t('chat.placeholder') }}"
                 maxlength="1000"
                 required
                 autocomplete="off"
             >
-            <button class="action primary" aria-label="Отправить сообщение">{{ icon('send') }}</button>
+            <button class="action primary" aria-label="{{ t('chat.send') }}">{{ icon('send') }}</button>
         </form>
     </section>
 {% endblock %}

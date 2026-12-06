@@ -10,6 +10,7 @@ from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, MenuButton
 from aiogram.types import CallbackQuery, Message, WebAppInfo
 
 from app.config import Config
+from app.i18n import DEFAULT, normalize, tr
 from app.db import users
 from app.db.groups import get_group_by_invite
 from app.notifications import get_bot
@@ -26,20 +27,33 @@ LOGIN_PREFIX = "login_"
 INVITE_PREFIX = "invite_"
 
 
+async def bot_lang(user) -> str:
+    """язык ответа бота: сохранённый на сайте -> язык клиента Telegram -> ru"""
+
+    if user is None:
+        return DEFAULT
+
+    return (
+        normalize(await users.get_lang_by_telegram(user.id))
+        or normalize(user.language_code)
+        or DEFAULT
+    )
+
+
 def webhook_secret() -> str:
     return digest(
         Config.BOT_TOKEN.encode(), b"secret-santa:telegram-webhook", "sha256"
     ).hex()
 
 
-def app_keyboard() -> InlineKeyboardMarkup | None:
+def app_keyboard(lang: str = DEFAULT) -> InlineKeyboardMarkup | None:
     url = Config.mini_app_url()
 
     if url is None:
         return None
 
     button = InlineKeyboardButton(
-        text="Открыть Тайного Санту", web_app=WebAppInfo(url=url)
+        text=tr(lang, "bot.open_app"), web_app=WebAppInfo(url=url)
     )
 
     return InlineKeyboardMarkup(inline_keyboard=[[button]])
@@ -47,25 +61,30 @@ def app_keyboard() -> InlineKeyboardMarkup | None:
 
 @dispatcher.message(Command("app"))
 async def open_app(message: Message):
-    keyboard = app_keyboard()
+    lang = await bot_lang(message.from_user)
+    keyboard = app_keyboard(lang)
 
     if keyboard is None:
         return
 
-    await message.answer("Тайный Санта", reply_markup=keyboard)
+    await message.answer(tr(lang, "bot.app_title"), reply_markup=keyboard)
 
 
 @dispatcher.message(Command("login"))
 async def explain_login(message: Message):
+    lang = await bot_lang(message.from_user)
+
     await message.answer(
-        "<b>Чтобы войти на сайте, нажми «Войти через Telegram» на странице входа.</b>",
+        tr(lang, "bot.login_explain"),
         parse_mode=ParseMode.HTML,
-        reply_markup=app_keyboard(),
+        reply_markup=app_keyboard(lang),
     )
 
 
 @dispatcher.message(CommandStart())
 async def start(message: Message, command: CommandObject):
+    lang = await bot_lang(message.from_user)
+
     if command.args == "login":
         await explain_login(message)
         return
@@ -76,17 +95,19 @@ async def start(message: Message, command: CommandObject):
 
         if login is None or "telegram_id" in login:
             await message.answer(
-                "<b>Открой новую ссылку со страницы входа.</b>",
+                tr(lang, "bot.login_new_link"),
                 parse_mode=ParseMode.HTML,
             )
             return
 
+        lang = normalize(login.get("lang")) or lang
+
         button = InlineKeyboardButton(
-            text="Подтвердить вход", callback_data=command.args
+            text=tr(lang, "bot.login_confirm_btn"), callback_data=command.args
         )
 
         await message.answer(
-            "<b>Подтверди вход в Тайного Санту, если ты сам открыл страницу входа.</b>",
+            tr(lang, "bot.login_confirm_text"),
             parse_mode=ParseMode.HTML,
             reply_markup=InlineKeyboardMarkup(inline_keyboard=[[button]]),
         )
@@ -96,11 +117,11 @@ async def start(message: Message, command: CommandObject):
         group = await get_group_by_invite(command.args.removeprefix(INVITE_PREFIX))
 
         if group is None:
-            await message.answer("Ссылка-приглашение недействительна.")
+            await message.answer(tr(lang, "bot.invite_invalid"))
             return
 
         link = f"{Config.WEB_APP_URL.rstrip('/')}/invite/{group['invite_token']}"
-        text = "Вступить в группу"
+        text = tr(lang, "bot.invite_join_btn")
 
         button = (
             InlineKeyboardButton(text=text, web_app=WebAppInfo(url=link))
@@ -109,32 +130,33 @@ async def start(message: Message, command: CommandObject):
         )
 
         await message.answer(
-            f"Тебя пригласили в группу «{group['name']}».",
+            tr(lang, "bot.invite_text", name=group["name"]),
             reply_markup=InlineKeyboardMarkup(inline_keyboard=[[button]]),
         )
         return
 
     if not command.args:
-        if app_keyboard() is not None:
+        if app_keyboard(lang) is not None:
             await open_app(message)
             return
 
         await message.answer(
-            "👋 <b>Для подключения уведомлений открой профиль в Тайном Санте "
-            "и нажми <i>Подключить Telegram</i>.</b>",
+            tr(lang, "bot.connect_hint"),
             parse_mode=ParseMode.HTML,
         )
         return
 
     if await users.bind_telegram(command.args, message.chat.id):
+        lang = await bot_lang(message.from_user)
+
         await message.answer(
-            "✅ <b>Telegram подключён. Чтобы <i>отключить</i> уведомления, отправь <code>/stop</code>.</b>",
+            tr(lang, "bot.connected"),
             parse_mode=ParseMode.HTML,
-            reply_markup=app_keyboard(),
+            reply_markup=app_keyboard(lang),
         )
     else:
         await message.answer(
-            "❌ <b>Ссылка истекла или уже использована. Создай новую в профиле.</b>",
+            tr(lang, "bot.link_expired"),
             parse_mode=ParseMode.HTML,
         )
 
@@ -144,6 +166,11 @@ async def start(message: Message, command: CommandObject):
 )
 async def confirm_login(query: CallbackQuery):
     user = query.from_user
+    lang = await bot_lang(user)
+    login = await users.get_telegram_login(query.data.removeprefix(LOGIN_PREFIX))
+
+    if login is not None:
+        lang = normalize(login.get("lang")) or lang
 
     confirmed = await users.confirm_telegram_login(
         query.data.removeprefix(LOGIN_PREFIX),
@@ -152,15 +179,16 @@ async def confirm_login(query: CallbackQuery):
     )
 
     if confirmed:
-        await query.answer("Вход подтверждён. Вернись в браузер.", show_alert=True)
+        await query.answer(tr(lang, "bot.login_confirmed"), show_alert=True)
     else:
-        await query.answer("Ссылка уже использована или истекла.", show_alert=True)
+        await query.answer(tr(lang, "bot.login_used"), show_alert=True)
 
 
 @dispatcher.message(Command("stop"))
 async def stop(message: Message):
+    lang = await bot_lang(message.from_user)
     await users.unbind_telegram(message.chat.id, opt_out=True)
-    await message.answer("Уведомления отключены.")
+    await message.answer(tr(lang, "bot.stopped"))
 
 
 async def start_bot():
@@ -183,7 +211,7 @@ async def start_bot():
     try:
         await bot.set_chat_menu_button(
             menu_button=MenuButtonWebApp(
-                text="Тайный Санта", web_app=WebAppInfo(url=url)
+                text=tr(DEFAULT, "bot.app_title"), web_app=WebAppInfo(url=url)
             ),
             request_timeout=5,
         )

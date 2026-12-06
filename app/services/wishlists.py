@@ -1,4 +1,5 @@
 from app.db import wishlists
+from app.i18n import LocalizedError, translate as t
 
 WISHLIST_LIMITS = {"title": 160, "url": 2048, "avoid": 1000}
 
@@ -17,7 +18,7 @@ def _check_length(value: str, field: str, label: str) -> None:
     limit = WISHLIST_LIMITS[field]
 
     if len(value.encode("utf-16-le", errors="surrogatepass")) // 2 > limit:
-        raise ValueError(f"{label}: максимум {limit} символов.")
+        raise LocalizedError("err.wishlist_max", label=t(label), limit=limit)
 
 
 async def get_wishlist(group_id: str, user_id: str) -> dict:
@@ -33,18 +34,18 @@ async def save_wishlist(
     urls: list[str],
     avoid: str,
 ) -> dict | None:
-    _check_length(avoid, "avoid", "Поле «Что не дарить»")
+    _check_length(avoid, "avoid", "err.wishlist_avoid")
     items = []
 
     for row in wishlist_draft(titles, urls, avoid)["items"]:
-        _check_length(row["title"], "title", "Название желания")
+        _check_length(row["title"], "title", "err.wishlist_title")
         title = row["title"].strip()
 
         if not title:
             continue
 
         item = {"title": title}
-        _check_length(row["url"], "url", "Ссылка")
+        _check_length(row["url"], "url", "err.wishlist_url")
         url = row["url"].strip()
 
         if url:

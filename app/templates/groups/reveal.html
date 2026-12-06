@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% block title %}Кто кому дарил · Тайный Санта{% endblock %}
+{% block title %}{{ t('reveal.title') }} · {{ t('app.name') }}{% endblock %}
 {% block content %}
-    {{ heading('Кто кому дарил') }}
+    {{ heading(t('reveal.title')) }}
     <section class="paper flow">
         <div class="pair">
-            <strong>Кто дарил</strong><strong>Кому</strong>
+            <strong>{{ t('reveal.giver') }}</strong><strong>{{ t('reveal.receiver') }}</strong>
         </div>
         
         <ol class="lines">
@@ -14,11 +14,11 @@
                 </li>
             {% else %}
                 <li>
-                    Пары пока не раскрыты.
+                    {{ t('reveal.empty') }}
                 </li>
             {% endfor %}
         </ol>
 
-        <a class="action primary" href="/groups/{{ group.id }}">{{ icon('back') }} К группе</a>
+        <a class="action primary" href="/groups/{{ group.id }}">{{ icon('back') }} {{ t('common.to_group') }}</a>
     </section>
 {% endblock %}

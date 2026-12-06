@@ -1,6 +1,4 @@
 // @ts-nocheck
-// TODO: 
-
 const telegramApp = window.Telegram?.WebApp;
 
 if (telegramApp && telegramApp.platform !== "unknown") {
@@ -58,15 +56,15 @@ if (telegramLoginButton && telegramApp?.initData) {
                 window.location.assign("/groups");
                 return;
             }
-            showError("Вход из Mini App не удался. Можно подтвердить вход в боте.");
+            showError(t("js.tg_miniapp_failed"));
         } catch {
-            showError("Сайт не ответил. Можно попробовать подтвердить вход в боте.");
+            showError(t("js.tg_no_response"));
         } finally {
             signingIn = false;
             telegramLoginButton.removeAttribute("aria-busy");
         }
         useCode = true;
-        telegramLoginButton.textContent = "Подтвердить вход в боте";
+        telegramLoginButton.textContent = t("js.tg_confirm_in_bot");
     });
 }
 
@@ -81,15 +79,15 @@ if (telegramLoginStatus) {
             }
             if (response.status === 410 || response.status === 409) {
                 telegramLoginStatus.textContent = response.status === 410
-                    ? "Ссылка истекла. Обнови страницу, чтобы получить новую."
-                    : "Не удалось выбрать аккаунт. Войди по почте.";
+                    ? t("js.tg_link_expired")
+                    : t("js.tg_account_failed");
                 return;
             }
             telegramLoginStatus.textContent = response.status === 202
-                ? "Ждём подтверждения…"
-                : "Не удалось проверить вход. Пробуем снова…";
+                ? t("js.tg_waiting")
+                : t("js.tg_check_failed");
         } catch {
-            telegramLoginStatus.textContent = "Не удалось проверить вход. Пробуем снова…";
+            telegramLoginStatus.textContent = t("js.tg_check_failed");
         }
         setTimeout(checkTelegramLogin, 2000);
     }

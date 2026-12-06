@@ -1,19 +1,19 @@
 {% extends "base.html" %}
-{% block title %}Регистрация · Тайный Санта{% endblock %}
+{% block title %}{{ t('register.title') }} · {{ t('app.name') }}{% endblock %}
 {% block content %}
-    {{ heading('Регистрация') }}
+    {{ heading(t('register.title')) }}
     <form method="post" action="/register" class="paper flow">
         <label>
-            Имя
+            {{ t('register.name') }}
             <input name="name" autocomplete="name" required>
         </label>
         <label>
-            Почта
+            {{ t('register.email') }}
             <input type="email" name="email" autocomplete="email" placeholder="hackathon@proton.me" required>
         </label>
 
         <label>
-            Пароль
+            {{ t('register.password') }}
             <input
                 type="password"
                 name="password"
@@ -22,13 +22,13 @@
                 aria-describedby="password-hint"
                 required
             >
-            <small id="password-hint">Не менее 8 символов</small>
+            <small id="password-hint">{{ t('register.password_hint') }}</small>
         </label>
 
-        <button class="action primary">Создать аккаунт</button>
+        <button class="action primary">{{ t('register.submit') }}</button>
         {% include "auth/telegram_link.html" %}
 
-        <p class="aside-link">Уже есть аккаунт? <a href="/login">Войти</a></p>
+        <p class="aside-link">{{ t('register.have_account') }} <a href="/login">{{ t('register.login_link') }}</a></p>
 
     </form>
 {% endblock %}

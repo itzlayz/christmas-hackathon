@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from secrets import token_hex
 
 from app.db.client import new_id
+from app.i18n import LocalizedError
 from app.db.groups import (
     add_member,
     create_group,
@@ -38,13 +39,13 @@ async def create_new_group(
     now = datetime.now(timezone.utc)
 
     if draw_at < now:
-        raise ValueError("Дата и время жеребьёвки не могут быть в прошлом.")
+        raise LocalizedError("err.draw_past")
 
     if gift_at < now:
-        raise ValueError("Дата и время вручения не могут быть в прошлом.")
+        raise LocalizedError("err.gift_past")
 
     if gift_at < draw_at:
-        raise ValueError("Вручение должно быть после жеребьёвки.")
+        raise LocalizedError("err.gift_before_draw")
 
     group = await create_group(name, owner_id, code, budget, draw_date, gift_date)
 
@@ -53,7 +54,7 @@ async def create_new_group(
 
     if not await can_join_groups(owner_id):
         await remove_account_from_groups(owner_id)
-        raise ValueError("Аккаунт удаляется.")
+        raise LocalizedError("err.account_deleting")
 
     group_code = group.get("code")
 
@@ -62,20 +63,20 @@ async def create_new_group(
 
 async def join_group_by(group: GroupDocument | None, user_id: str) -> GroupDocument:
     if not group:
-        raise ValueError("Группа не найдена.")
+        raise LocalizedError("err.group_not_found")
 
     if user_id in group["members"]:
         return group
 
     if group["status"] != "open":
-        raise ValueError("Группа закрыта для присоединения.")
+        raise LocalizedError("err.group_closed")
 
     if not await add_member(group["_id"], user_id):
-        raise ValueError("Не удалось присоединиться к группе.")
+        raise LocalizedError("err.join_failed")
 
     if not await can_join_groups(user_id):
         await remove_account_from_groups(user_id)
-        raise ValueError("Аккаунт удаляется.")
+        raise LocalizedError("err.account_deleting")
 
     return group
 
@@ -86,14 +87,11 @@ async def join_group(group_code: str, user_id: str) -> GroupDocument:
     )
 
 
-# ONLINE_WINDOW = timedelta(seconds=75)
 AVATAR_TONES = 6
 
 
 async def member_cards(group: GroupDocument, viewer_id: str) -> list[dict]:
-    """участники для списка и стопки аватарок: имя, инициал, цвет, статус"""
     profiles = {p["_id"]: p for p in await get_member_profiles(group["members"])}
-    # now = datetime.now(timezone.utc)
     cards = []
 
     for uid in group["members"]:
@@ -102,7 +100,6 @@ async def member_cards(group: GroupDocument, viewer_id: str) -> list[dict]:
         if not profile:
             continue
 
-        # last_seen = profile.get("last_seen")
         cards.append(
             {
                 "id": uid,
@@ -112,7 +109,6 @@ async def member_cards(group: GroupDocument, viewer_id: str) -> list[dict]:
                 "has_avatar": bool(profile.get("has_avatar")),
                 "owner": uid == group["owner_id"],
                 "you": uid == viewer_id,
-                # "online": bool(last_seen and now - last_seen < ONLINE_WINDOW),
             }
         )
 
@@ -125,22 +121,22 @@ def exclusion_id(exclusion: Exclusion) -> str:
 
 async def update_exclusions(group: GroupDocument, exclusions: list[Exclusion]):
     if group["status"] != "open":
-        raise ValueError("Исключения можно менять только до жеребьёвки.")
+        raise LocalizedError("err.exclusions_locked")
 
     if not await save_exclusions(
         group["_id"], exclusions, previous=group["exclusions"]
     ):
-        raise ValueError("Группа изменилась. Попробуй ещё раз.")
+        raise LocalizedError("err.group_changed")
 
 
 async def add_exclusion(group: GroupDocument, a: str, b: str):
     if a == b or a not in group["members"] or b not in group["members"]:
-        raise ValueError("Выбери двух разных участников этой группы.")
+        raise LocalizedError("err.exclusion_pick_two")
 
     exclusions = group["exclusions"]
 
     if any({e["a"], e["b"]} == {a, b} for e in exclusions):
-        raise ValueError("Эта пара уже есть в исключениях.")
+        raise LocalizedError("err.exclusion_exists")
 
     await update_exclusions(group, [*exclusions, {"id": new_id(), "a": a, "b": b}])
 

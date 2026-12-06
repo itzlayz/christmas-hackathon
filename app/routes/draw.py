@@ -8,6 +8,7 @@ from app.db.users import get_profiles
 
 from app.db.wishlists import get_wishlist
 from app.deps import current_user, group_member, group_owner
+from app.i18n import translate as t
 
 from app.services.draw import run_draw
 from app.services.groups import gifting_is_open
@@ -44,7 +45,7 @@ async def recipient_page(
         context={
             "group": dict(group, id=group_id),
             "user": user,
-            "recipient": profiles[0] if profiles else {"name": "Участник"},
+            "recipient": profiles[0] if profiles else {"name": t("common.participant")},
             "wishlist": wishlist or {"items": [], "avoid": ""},
             "bought": pair["bought"],
             "can_buy": group["status"] == "drawn",
@@ -75,8 +76,8 @@ async def reveal_page(
             "user": user,
             "pairs": [
                 {
-                    "giver": names.get(pair["giver_id"], "Участник"),
-                    "receiver": names.get(pair["receiver_id"], "Участник"),
+                    "giver": names.get(pair["giver_id"], t("common.participant")),
+                    "receiver": names.get(pair["receiver_id"], t("common.participant")),
                 }
                 for pair in pairs
             ],
@@ -140,9 +141,7 @@ async def reveal(request: Request, group: dict = Depends(group_owner)):
     group_id = group["_id"]
 
     if group["status"] != "revealed" and not await pairs.reveal_group(group_id):
-        request.session[f"group_error:{group_id}"] = (
-            "<b>Раскрыть Сант можно, когда все получат подарки.</b>"
-        )
+        request.session[f"group_error:{group_id}"] = t("err.reveal_wait")
 
         return RedirectResponse(request.url_for("group_page", group_id=group_id), 303)
 

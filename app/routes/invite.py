@@ -14,6 +14,7 @@ from app.db.groups import get_group_by_invite, share_group
 from app.db.users import get_avatar, get_user
 
 from app.deps import current_user
+from app.i18n import translate as t
 
 from app.services import groups
 from app.views import templates
@@ -76,7 +77,7 @@ async def invite_join(request: Request, token: str, user: dict = Depends(current
     except ValueError as exc:
         return render_invite(request, group, user, error=str(exc), status_code=400)
 
-    request.session["notice"] = "Ты успешно присоединился к группе."
+    request.session["notice"] = t("notice.joined")
 
     return RedirectResponse(f"/groups/{group['_id']}", status_code=303)
 

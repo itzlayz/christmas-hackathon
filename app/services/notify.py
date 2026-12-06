@@ -9,6 +9,7 @@ from pymongo import UpdateOne
 from app.config import Config
 
 from app.db import client, groups, messages, users
+from app.i18n import DEFAULT, normalize, tr
 from app.notifications import notify
 
 logger = logging.getLogger(__name__)
@@ -22,10 +23,11 @@ def _wake_delivery() -> None:
 
 async def notify_group(
     group: dict,
-    text: str,
+    key: str,
     *,
     kind="group",
     expires_at=None,
+    details_key: str | None = None,
     details_by_user: dict[str, str] | None = None,
 ):
     if not Config.BOT_USERNAME or not group["members"]:
@@ -37,17 +39,20 @@ async def notify_group(
 
     updates = [
         UpdateOne(
-            {"_id": f"{group_id}:{user_id}:{kind}:{text}"},
+            {"_id": f"{group_id}:{user_id}:{kind}:{key}"},
             {
                 "$setOnInsert": {
                     "user_id": user_id,
                     "group_id": group_id,
                     "kind": kind,
-                    "text": text.removeprefix("<b>").removesuffix("</b>"),
+                    "key": key,
                     "label": group["name"][:160],
                     **(
-                        {"details": details_by_user[user_id]}
-                        if user_id in details_by_user
+                        {
+                            "details_key": details_key,
+                            "details_name": details_by_user[user_id],
+                        }
+                        if details_key and user_id in details_by_user
                         else {}
                     ),
                     "path": "/groups" if kind == "deletion" else f"/groups/{group_id}",
@@ -86,10 +91,11 @@ async def notify_group_deletion(group: dict) -> None:
     names = {user["_id"]: user["name"][:160] for user in profiles}
     await notify_group(
         group,
-        "Организатор удалил группу.",
+        "notif.group_deleted",
         kind="deletion",
+        details_key="notif.deletion_detail",
         details_by_user={
-            receiver: f"Твой Тайный Санта — {names[giver]}."
+            receiver: names[giver]
             for receiver, giver in santas.items()
             if giver in names
         },
@@ -102,7 +108,10 @@ async def queue_chat(group_id: str, pair_id: str, user_id: str, sender_role: str
 
     now = datetime.now(timezone.utc)
     role = "santa" if sender_role == "santa" else "recipient"
-    label = "Сантой" if role == "santa" else "получателем"
+
+    label_key = (
+        "notif.chat_with_santa" if role == "santa" else "notif.chat_with_recipient"
+    )
 
     await client.db.notifications.update_one(
         {"_id": f"{group_id}:{pair_id}:{user_id}:chat"},
@@ -113,8 +122,8 @@ async def queue_chat(group_id: str, pair_id: str, user_id: str, sender_role: str
                 "pair_id": pair_id,
                 "sender_role": sender_role,
                 "kind": "chat",
-                "text": "Есть непрочитанные сообщения в чате с",
-                "label": label,
+                "key": "notif.chat_unread",
+                "label_key": label_key,
                 "path": f"/groups/{group_id}/chat/{role}",
                 "pending": True,
                 "deadline": now + timedelta(days=7),
@@ -217,13 +226,22 @@ async def run_delivery():
         _delivery_wakeup = None
 
 
-def notification_html(event: dict, url: str) -> str:
+def notification_html(event: dict, url: str, lang: str = DEFAULT) -> str:
     # TODO: мб юзать готовую функцию aiogram
 
-    title = event["text"]
-    label = event.get("label")
+    title = tr(lang, event["key"]) if "key" in event else event["text"]
 
-    if label is None and title.startswith("<b>") and title.endswith("</b>"):
+    if "label_key" in event:
+        label = tr(lang, event["label_key"])
+    else:
+        label = event.get("label")
+
+    if (
+        "key" not in event
+        and label is None
+        and title.startswith("<b>")
+        and title.endswith("</b>")
+    ):
         title = title.removeprefix("<b>").removesuffix("</b>")
         prefix, marker, suffix = title.partition("<code>")
 
@@ -237,7 +255,12 @@ def notification_html(event: dict, url: str) -> str:
         separator = " " if event["kind"] == "chat" else "\n"
         body += f"{separator}<code>{escape(label)}</code>"
 
-    if details := event.get("details"):
+    if "details_key" in event:
+        details = tr(lang, event["details_key"], name=event["details_name"])
+    else:
+        details = event.get("details")
+
+    if details:
         body += f"\n{escape(details)}"
 
     return f"{body}\n{escape(url)}"
@@ -281,7 +304,8 @@ async def deliver_event(event: dict, now: datetime) -> datetime | None:
     url = Config.WEB_APP_URL.rstrip("/") + event["path"]
 
     try:
-        sent = await notify(user["chat_id"], notification_html(event, url))
+        lang = normalize(user.get("lang")) or DEFAULT
+        sent = await notify(user["chat_id"], notification_html(event, url, lang))
     except TelegramRetryAfter as exc:
         return datetime.now(timezone.utc) + timedelta(seconds=exc.retry_after)
 

@@ -1,24 +1,24 @@
 {% extends "base.html" %}
-{% block title %}Приглашение · Тайный Санта{% endblock %}
+{% block title %}{{ t('invite.title') }} · {{ t('app.name') }}{% endblock %}
 {% block content %}
-    {{ heading('Тебя пригласили', context='Тайный Санта') }}
+    {{ heading(t('invite.title'), context=t('app.name')) }}
     <section class="paper flow"{% if not user %} id="invite-auto"{% endif %}>
         <h2>{{ group.name }}</h2>
-        <p class="muted">Бюджет {{ group.budget }} ₸ · Жеребьёвка {{ group.draw_date | replace('T', ' ') }} · В группе {{ group.members|length }}</p>
+        <p class="muted">{{ t('invite.meta', budget=group.budget, draw_date=group.draw_date | replace('T', ' '), count=group.members|length) }}</p>
 
         {% if group.status != 'open' %}
-            <p class="notice error" role="alert">Группа уже закрыта для вступления.</p>
+            <p class="notice error" role="alert">{{ t('invite.closed') }}</p>
         {% elif user %}
             <form method="post" action="/invite/{{ token }}/join" class="flow">
-                <button class="action primary">{{ icon('next') }} Вступить как {{ user.name }}</button>
+                <button class="action primary">{{ icon('next') }} {{ t('invite.join_as', name=user.name) }}</button>
             </form>
         {% else %}
             {% if bot_link %}
-                <a class="action primary" href="{{ bot_link }}" target="_blank" rel="noopener noreferrer">Открыть в Telegram</a>
+                <a class="action primary" href="{{ bot_link }}" target="_blank" rel="noopener noreferrer">{{ t('invite.open_telegram') }}</a>
             {% endif %}
-            <a class="action secondary" href="/login">Продолжить в браузере</a>
-            <p class="aside-link">Нет аккаунта? <a href="/register">Зарегистрироваться</a></p>
-            <p class="muted" id="invite-status" hidden>Входим через Telegram…</p>
+            <a class="action secondary" href="/login">{{ t('invite.continue_browser') }}</a>
+            <p class="aside-link">{{ t('login.no_account') }} <a href="/register">{{ t('login.register_link') }}</a></p>
+            <p class="muted" id="invite-status" hidden>{{ t('invite.signing_in') }}</p>
         {% endif %}
     </section>
 {% endblock %}

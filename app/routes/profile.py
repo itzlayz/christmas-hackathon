@@ -11,6 +11,7 @@ from app.config import Config
 from app.db.users import set_token, update_user
 
 from app.deps import current_user
+from app.i18n import translate as t
 from app.services.profile import MAX_UPLOAD_BYTES, delete_account, prepare_avatar
 from app.views import templates
 
@@ -70,7 +71,7 @@ async def update_profile(
 
     if not name:
         return render_profile(
-            request, user, name=name, error="Введите имя.", status_code=422
+            request, user, name=name, error=t("err.name_required"), status_code=422
         )
 
     if avatar and avatar.filename:
@@ -81,7 +82,7 @@ async def update_profile(
                 request,
                 user,
                 name=name,
-                error="Фото должно быть не больше 5 МБ.",
+                error=t("err.avatar_too_big"),
                 status_code=413,
             )
 
@@ -99,7 +100,7 @@ async def update_profile(
     if updated is None:
         raise HTTPException(404)
 
-    request.session["notice"] = "Профиль обновлён."
+    request.session["notice"] = t("notice.profile_updated")
 
     return RedirectResponse(request.url_for("profile_page"), status_code=303)
 

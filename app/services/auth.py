@@ -12,6 +12,7 @@ from aiohttp import ClientError
 from pymongo.errors import DuplicateKeyError
 
 from app.config import Config
+from app.i18n import LocalizedError
 from app.db.users import create_user, get_user_by_email, set_avatar
 from app.notifications import get_bot
 
@@ -93,25 +94,25 @@ async def register(email: str, password: str, name: str) -> str:
         or "@" in domain
         or any(char.isspace() for char in email)
     ):
-        raise ValueError("Введите корректную почту.")
+        raise LocalizedError("err.email_invalid")
 
     if not name:
-        raise ValueError("Введите имя.")
+        raise LocalizedError("err.name_required")
 
     password_bytes = password.encode("utf-8")
 
     if len(password) < 8:
-        raise ValueError("Пароль должен содержать не менее 8 символов.")
+        raise LocalizedError("err.password_short")
 
     if len(password_bytes) > max_bytes:
-        raise ValueError("Пароль слишком длинный.")
+        raise LocalizedError("err.password_long")
 
     password_hash = await to_thread(bcrypt.hashpw, password_bytes, bcrypt.gensalt())
 
     try:
         user = await create_user(email, password_hash.decode("ascii"), name)
     except DuplicateKeyError as exc:
-        raise ValueError("Аккаунт с этой почтой уже зарегистрирован.") from exc
+        raise LocalizedError("err.email_taken") from exc
 
     return user["_id"]
 

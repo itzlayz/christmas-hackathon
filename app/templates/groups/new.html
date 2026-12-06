@@ -1,32 +1,32 @@
 {% extends "base.html" %}
-{% block title %}Новая группа · Тайный Санта{% endblock %}
+{% block title %}{{ t('group_new.title') }} · {{ t('app.name') }}{% endblock %}
 {% block content %}
 
-    {{ heading('Новая группа', '/groups', 'Мои группы') }}
+    {{ heading(t('group_new.title'), '/groups', t('common.my_groups')) }}
     <form method="post" action="/groups" class="paper flow">
         <label>
-            Название группы
+            {{ t('group_new.name') }}
             <input name="name" required>
         </label>
         
         <label>
-            Бюджет подарка, ₸
+            {{ t('group_new.budget') }}
             <input type="number" name="budget" min="0" required>
         </label>
 
         <label>
-            Дата и время жеребьёвки
+            {{ t('group_new.draw_date') }}
             <input type="datetime-local" name="draw_date"
                   min="2026-01-01T00:00" max="9999-12-31T23:59" required>
         </label>
 
         <label>
-            Дата и время вручения
+            {{ t('group_new.gift_date') }}
             <input type="datetime-local" name="gift_date"
                   min="2026-01-01T00:00" max="9999-12-31T23:59" required>
         </label>
-        <p class="muted">Часовой пояс {{ schedule_timezone }}</p>
+        <p class="muted">{{ t('group_new.timezone', tz=schedule_timezone) }}</p>
 
-        <button class="action primary">Создать группу</button>
+        <button class="action primary">{{ t('group_new.submit') }}</button>
     </form>
 {% endblock %}

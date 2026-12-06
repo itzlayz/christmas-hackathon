@@ -8,19 +8,19 @@
         hx-swap="outerHTML"
     {% endif %}
 >
-    <h2>Обмен подарками</h2>
-    {% for label, value in [('Куплено', progress.bought), ('Получено', progress.received)] %}
+    <h2>{{ t('progress.title') }}</h2>
+    {% for label, value in [(t('progress.bought'), progress.bought), (t('progress.received'), progress.received)] %}
         <label>
-            {{ label }} · {{ value }} из {{ progress.total }}
+            {{ t('progress.line', label=label, value=value, total=progress.total) }}
             <progress value="{{ value }}" max="{{ progress.total or 1 }}"></progress>
         </label>
     {% endfor %}
     {% if group.status == 'drawn' and progress.total and progress.received == progress.total %}
-        <form method="post" action="/groups/{{ group.id }}/reveal" data-confirm="Раскрыть всех Сант?">
-            <button class="action primary">{{ icon('eye') }} Раскрыть Сант</button>
+        <form method="post" action="/groups/{{ group.id }}/reveal" data-confirm="{{ t('progress.reveal_confirm') }}">
+            <button class="action primary">{{ icon('eye') }} {{ t('progress.reveal_btn') }}</button>
         </form>
     {% elif group.status == 'revealed' %}
-        <a class="row-link" href="/groups/{{ group.id }}/reveal">Кто кому дарил {{ icon('next') }}</a>
+        <a class="row-link" href="/groups/{{ group.id }}/reveal">{{ t('detail.who_gave') }} {{ icon('next') }}</a>
     {% endif %}
     {% if can_delete %}
         {% include "partials/delete_group.html" %}

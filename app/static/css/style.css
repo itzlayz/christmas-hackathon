@@ -176,6 +176,25 @@ button {
 
 }
 
+.lang-switch {
+  display: flex;
+  gap: .1rem;
+  font-size: .78rem;
+}
+
+.nav-inner .lang-switch a {
+  min-width: 34px;
+  justify-content: center;
+  padding: 0 .3rem;
+  opacity: .65;
+}
+
+.nav-inner .lang-switch a[aria-current] {
+  opacity: 1;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
 .account {
   min-width: 44px;
   justify-content: center;
@@ -901,6 +920,11 @@ progress::-moz-progress-bar {
 #draw-preview {
   margin: auto;
   width: min(26rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: hidden;
+  overscroll-behavior: none;
   padding: 1.5rem 1rem;
   border: 0;
   border-radius: var(--radius-box);
@@ -918,7 +942,7 @@ progress::-moz-progress-bar {
   margin: 0 auto 1rem;
   width: min(100%, 18rem);
   aspect-ratio: 1;
-  animation: orbit 1.6s ease-in-out both;
+  animation: orbit 1.3s cubic-bezier(.22, .75, .25, 1) both;
 }
 
 .draw-ring img {
@@ -927,7 +951,7 @@ progress::-moz-progress-bar {
   margin: auto;
   width: 32%;
   height: auto;
-  animation: counter-orbit 1.6s ease-in-out both;
+  animation: counter-orbit 1.3s cubic-bezier(.22, .75, .25, 1) both;
 }
 
 .draw-name {
@@ -943,7 +967,7 @@ progress::-moz-progress-bar {
   text-overflow: ellipsis;
   color: #fae2d5;
   font-weight: 600;
-  animation: counter-orbit 1.6s ease-in-out both;
+  animation: counter-orbit 1.3s cubic-bezier(.22, .75, .25, 1) both;
 }
 
 @keyframes orbit {
@@ -1008,6 +1032,11 @@ progress::-moz-progress-bar {
 }
 
 @media (max-width: 480px) {
+  .nav-inner .lang-switch a {
+    min-width: 30px;
+    padding: 0 .2rem;
+  }
+
   .account span {
     display: none;
   }

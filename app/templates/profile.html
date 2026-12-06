@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% block title %}Профиль · Тайный Санта{% endblock %}
+{% block title %}{{ t('profile.title') }} · {{ t('app.name') }}{% endblock %}
 {% block content %}
-    {{ heading('Профиль', '/groups', 'Мои группы') }}
+    {{ heading(t('profile.title'), '/groups', t('common.my_groups')) }}
     <form method="post" action="/profile" enctype="multipart/form-data" class="paper flow">
         <div class="avatar-field">
             {% if user.avatar %}
@@ -10,33 +10,33 @@
                 <span class="avatar">{{ icon('user') }}</span>
             {% endif %}
             <label>
-                Фото профиля
+                {{ t('profile.photo') }}
                 <input type="file" name="avatar" accept="image/png,image/jpeg">
-                <small>PNG или JPEG до 5 МБ</small>
+                <small>{{ t('profile.photo_hint') }}</small>
             </label>
         </div>
 
         <label>
-            Имя
+            {{ t('profile.name') }}
             <input name="name" value="{{ form_name }}" autocomplete="name" required>
         </label>
-        <button class="action primary">Сохранить изменения</button>
+        <button class="action primary">{{ t('profile.save') }}</button>
     </form>
 
     <section class="paper flow">
         {% if user.chat_id %}
-            <p class="notice success">{{ icon('check') }} Telegram подключён. Команда /stop отключает уведомления.</p>
+            <p class="notice success">{{ icon('check') }} {{ t('profile.tg_connected') }}</p>
         {% endif %}
         {% if tg_link %}
-            <a class="row-link" href="{{ tg_link }}" target="_blank" rel="noopener noreferrer">Открыть бота в Telegram {{ icon('next') }}</a>
+            <a class="row-link" href="{{ tg_link }}" target="_blank" rel="noopener noreferrer">{{ t('profile.open_bot') }} {{ icon('next') }}</a>
         {% endif %}
         {% if telegram_enabled %}
             <form method="post" action="/profile/telegram">
-                <button class="action secondary">{{ 'Создать новую ссылку' if tg_link else ('Переподключить Telegram' if user.chat_id else 'Подключить Telegram') }}</button>
+                <button class="action secondary">{{ t('profile.tg_new_link') if tg_link else (t('profile.tg_reconnect') if user.chat_id else t('profile.tg_connect')) }}</button>
             </form>
         {% endif %}
-        <form method="post" action="/profile/delete" data-confirm="Удалить аккаунт и вишлисты навсегда? Твои пары будут отменены. В группах, где ты организатор, управление перейдёт одному из оставшихся участников. Незавершённые группы без участников будут перенесены в архив.">
-            <button class="text-button danger">Удалить аккаунт</button>
+        <form method="post" action="/profile/delete" data-confirm="{{ t('profile.delete_confirm') }}">
+            <button class="text-button danger">{{ t('profile.delete') }}</button>
         </form>
     </section>
 {% endblock %}

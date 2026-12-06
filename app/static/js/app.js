@@ -85,7 +85,7 @@ confirmation.addEventListener("submit", (event) => {
             drawTimer = setTimeout(() => {
                 drawPreview.close();
                 submitConfirmed(form, submitter);
-            }, 1600);
+            }, 1300);
             return;
         }
     }
@@ -217,12 +217,12 @@ document.addEventListener("click", async (event) => {
     if (button.dataset.copy) {
         try {
             await navigator.clipboard.writeText(button.dataset.copy);
-            button.textContent = "Ссылка скопирована";
+            button.textContent = t("js.link_copied");
         } catch {
             const link = button.parentElement.querySelector("input[readonly]");
             link.focus();
             link.select();
-            showError("Не удалось скопировать ссылку, попробуй скопировать вручную.");
+            showError(t("js.copy_failed"));
         }
     }
 
@@ -323,13 +323,13 @@ document.addEventListener("htmx:afterRequest", (event) => {
     if (failed) {
         errorBox.dataset.source = polling ? "poll" : "action";
         if (xhr.status === 404) {
-            showError("Запрошенные данные не найдены.");
+            showError(t("js.not_found"));
             return;
         }
         showError(
             polling
-                ? "Не удалось обновить данные. Пробуем снова."
-                : "Не удалось выполнить действие. Попробуй ещё раз."
+                ? t("js.poll_failed")
+                : t("js.action_failed")
         );
     } else if (successful) {
         errorBox.hidden = true;

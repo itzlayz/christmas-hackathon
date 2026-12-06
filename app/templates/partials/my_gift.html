@@ -1,7 +1,7 @@
 {% from "ui.html" import icon %}
 <div id="received" aria-live="polite">
     {% if received %}
-        <p class="notice success">{{ icon('check') }} Подарок получен</p>
+        <p class="notice success">{{ icon('check') }} {{ t('received.done') }}</p>
     {% else %}
         <button
             class="action secondary"
@@ -9,7 +9,7 @@
             hx-target="#received"
             hx-swap="outerHTML"
             hx-disabled-elt="this"
-            hx-confirm="Подарок точно получен?"
-        >Я получил подарок</button>
+            hx-confirm="{{ t('received.confirm') }}"
+        >{{ t('received.btn') }}</button>
     {% endif %}
 </div>

@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% block title %}Вход через Telegram · Тайный Санта{% endblock %}
+{% block title %}{{ t('tg_login.title') }} · {{ t('app.name') }}{% endblock %}
 {% block content %}
-    {{ heading('Вход через Telegram', '/login', 'Вход') }}
+    {{ heading(t('tg_login.title'), '/login', t('login.title')) }}
     <section class="paper flow">
-        <p>Открой бота и нажми «Подтвердить вход». Эта страница обновится автоматически.</p>
-        <a class="action primary" href="{{ bot_link }}" target="_blank" rel="noopener noreferrer">Открыть бота в Telegram</a>
-        <p id="telegram-login-status" role="status">Ждём подтверждения…</p>
+        <p>{{ t('tg_login.hint') }}</p>
+        <a class="action primary" href="{{ bot_link }}" target="_blank" rel="noopener noreferrer">{{ t('tg_login.open_bot') }}</a>
+        <p id="telegram-login-status" role="status">{{ t('tg_login.waiting') }}</p>
     </section>
 {% endblock %}

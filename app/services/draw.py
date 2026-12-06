@@ -5,11 +5,12 @@ from secrets import SystemRandom
 
 from app.db.pairs import save_pairs
 from app.db.types import Exclusion, GroupDocument
+from app.i18n import LocalizedError
 
 
 def draw_pairs(members: list[str], exclusions: list[Exclusion]) -> list[dict[str, str]]:
     if len(members) < 3:
-        raise ValueError("Для жеребьёвки нужны хотя бы три участника.")
+        raise LocalizedError("err.draw_min")
 
     # мб перебор с рандомностью но мне кажется идеально подходит
     random = SystemRandom()
@@ -58,10 +59,7 @@ def draw_pairs(members: list[str], exclusions: list[Exclusion]) -> list[dict[str
 
             break
         else:
-            raise ValueError(
-                "С этими исключениями жеребьёвка невозможна. "
-                "Уберите исключения или пригласите ещё участников."
-            )
+            raise LocalizedError("err.draw_impossible")
 
     return [
         {"giver_id": giver, "receiver_id": receiver}
@@ -71,10 +69,10 @@ def draw_pairs(members: list[str], exclusions: list[Exclusion]) -> list[dict[str
 
 async def run_draw(group: GroupDocument):
     if group["status"] != "open":
-        raise ValueError("Жеребьёвка уже прошла.")
+        raise LocalizedError("err.draw_done")
 
     members, exclusions = group["members"], group["exclusions"]
     pairs = draw_pairs(members, exclusions)
 
     if not await save_pairs(group["_id"], members, exclusions, pairs):
-        raise ValueError("Группа изменилась. Проверь её состояние и попробуй ещё раз.")
+        raise LocalizedError("err.draw_changed")

@@ -19,13 +19,13 @@ _schedule_wakeup: asyncio.Event | None = None
 STATUS_MESSAGES = {
     "draw_notice_pending": (
         "draw",
-        {True: "Жеребьёвка прошла. Узнай получателя в своей группе."},
+        {True: "notif.draw_done"},
     ),
     "gift_notice_pending": (
         "gifting",
         {
-            "scheduled": "Вручение подарков началось!",
-            "manual": "Организатор открыл вручение подарков.",
+            "scheduled": "notif.gift_scheduled",
+            "manual": "notif.gift_manual",
         },
     ),
 }
@@ -37,18 +37,18 @@ def wake_schedule() -> None:
 
 
 async def queue_gift_reminders(now: datetime) -> None:
-    for reminder, start, end, text in (
+    for reminder, start, end, key in (
         (
             "gift-hour",
             now,
             now + timedelta(hours=1),
-            "До вручения подарков остался час.",
+            "notif.gift_hour",
         ),
         (
             "gift-day",
             now + timedelta(hours=1),
             now + timedelta(days=1),
-            "Вручение подарков уже завтра.",
+            "notif.gift_day",
         ),
     ):
         query = {
@@ -72,7 +72,7 @@ async def queue_gift_reminders(now: datetime) -> None:
                     gift_at if reminder == "gift-hour" else gift_at - timedelta(hours=1)
                 )
 
-                await notify_group(group, text, kind="reminder", expires_at=deadline)
+                await notify_group(group, key, kind="reminder", expires_at=deadline)
                 await groups.mark_reminded(group["_id"], "drawn", reminder)
 
 

@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% block title %}Страница не найдена · Тайный Санта{% endblock %}
+{% block title %}{{ t('notfound.title') }} · {{ t('app.name') }}{% endblock %}
 {% block content %}
-    {{ heading('Страница не найдена') }}
+    {{ heading(t('notfound.title')) }}
     <section class="paper flow">
-        <p>Проверь адрес или вернись к списку групп.</p>
-        <a class="action primary" href="/groups">К списку групп</a>
+        <p>{{ t('notfound.text') }}</p>
+        <a class="action primary" href="/groups">{{ t('notfound.to_groups') }}</a>
     </section>
 {% endblock %}

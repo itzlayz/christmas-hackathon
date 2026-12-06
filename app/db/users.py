@@ -93,12 +93,13 @@ def _active_telegram_login(token: str) -> dict:
     }
 
 
-async def create_telegram_login() -> str:
+async def create_telegram_login(lang: str | None = None) -> str:
     token = token_urlsafe(24)
     await client.db.telegram_logins.insert_one(
         {
             "_id": sha256(token.encode()).hexdigest(),
             "expires_at": datetime.now(timezone.utc) + timedelta(minutes=5),
+            **({"lang": lang} if lang else {}),
         }
     )
 
@@ -268,3 +269,18 @@ async def touch(user_id):
     await client.db.users.update_one(
         {"_id": user_id}, {"$max": {"last_seen": datetime.now(timezone.utc)}}
     )
+
+
+async def set_lang(user_id: str, lang: str) -> None:
+    await client.db.users.update_one({"_id": user_id}, {"$set": {"lang": lang}})
+
+
+async def get_lang_by_telegram(telegram_id) -> str | None:
+    telegram_id = str(telegram_id)
+
+    row = await client.db.users.find_one(
+        {"$or": [{"chat_id": telegram_id}, {"telegram_id": telegram_id}]},
+        {"lang": 1},
+    )
+
+    return row.get("lang") if row else None
