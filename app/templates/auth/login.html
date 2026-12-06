@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Вход · Тайный Санта{% endblock %}
+{% block content %}
+    {{ heading('Вход') }}
+    <form method="post" action="/login" class="paper flow">
+        <label>
+            Электронная почта
+            <input type="email" name="email" autocomplete="email" placeholder="name@example.com" required>
+        </label>
+        
+        <label>
+            Пароль
+            <input type="password" name="password" autocomplete="current-password" required>
+        </label>
+
+        <button class="action primary">Войти</button>
+        {% include "auth/telegram_link.html" %}
+        <p class="aside-link">Нет аккаунта? <a href="/register">Зарегистрироваться</a></p>
+    </form>
+{% endblock %}

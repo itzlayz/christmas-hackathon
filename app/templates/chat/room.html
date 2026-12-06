@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Анонимный чат · Тайный Санта{% endblock %}
+{% block content %}
+
+    {{ heading('Мой Санта' if role == 'santa' else 'Мой получатель', '/groups/' ~ group.id, 'К группе', 'Анонимный чат') }}
+    <section class="paper conversation">
+        <div
+            id="messages"
+            tabindex="0"
+            aria-label="Сообщения"
+            hx-get="/groups/{{ group.id }}/chat/{{ role }}/messages"
+            hx-trigger="load, every 3s"
+            hx-sync="closest section:drop"
+        >
+            {% include "partials/messages.html" %}
+        </div>
+
+        <form
+            class="compose"
+            method="post"
+            action="/groups/{{ group.id }}/chat/{{ role }}"
+            hx-post="/groups/{{ group.id }}/chat/{{ role }}"
+            hx-target="#messages"
+            hx-sync="closest section:replace"
+            hx-disabled-elt="find button"
+            hx-on::after-request="if (event.detail.successful) this.reset()"
+        >
+            <input
+                name="text"
+                aria-label="Сообщение"
+                placeholder="Сообщение"
+                maxlength="1000"
+                required
+                autocomplete="off"
+            >
+            <button class="action primary" aria-label="Отправить сообщение">{{ icon('send') }}</button>
+        </form>
+    </section>
+{% endblock %}

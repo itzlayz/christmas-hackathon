@@ -151,7 +151,11 @@ activemq-data/
 
 # Environments
 .env
+/.env.local
+/.env.mongo-admin.local
 .envrc
+/.certs/
+/.cloudflared/
 .venv
 env/
 venv/

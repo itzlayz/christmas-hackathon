@@ -1,0 +1,7 @@
+{% for m in messages %}
+    <p class="bubble {{ 'mine' if m.mine else 'theirs' }}">
+        <span class="sr-only">{{ 'Ты' if m.mine else 'Собеседник' }}: </span><span class="bubble-text">{{ m.text }}</span>
+    </p>
+{% else %}
+    <p class="empty muted">Сообщений пока нет. Начни разговор.</p>
+{% endfor %}

@@ -1,0 +1,3 @@
+<form method="post" action="/groups/{{ group.id }}/delete" data-confirm="Удалить группу, результаты жеребьёвки, вишлисты и переписку? Участники с подключённым Telegram узнают имена своих Тайных Сант.">
+    <button class="text-button danger">{{ 'Продолжить удаление' if group.status == 'deleting' else 'Удалить группу' }}</button>
+</form>

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Регистрация · Тайный Санта{% endblock %}
+{% block content %}
+    {{ heading('Регистрация') }}
+    <form method="post" action="/register" class="paper flow">
+        <label>
+            Имя
+            <input name="name" autocomplete="name" required>
+        </label>
+        <label>
+            Почта
+            <input type="email" name="email" autocomplete="email" placeholder="hackathon@proton.me" required>
+        </label>
+
+        <label>
+            Пароль
+            <input
+                type="password"
+                name="password"
+                autocomplete="new-password"
+                minlength="8"
+                aria-describedby="password-hint"
+                required
+            >
+            <small id="password-hint">Не менее 8 символов</small>
+        </label>
+
+        <button class="action primary">Создать аккаунт</button>
+        {% include "auth/telegram_link.html" %}
+
+        <p class="aside-link">Уже есть аккаунт? <a href="/login">Войти</a></p>
+
+    </form>
+{% endblock %}

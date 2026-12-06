@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Вход через Telegram · Тайный Санта{% endblock %}
+{% block content %}
+    {{ heading('Вход через Telegram', '/login', 'Вход') }}
+    <section class="paper flow">
+        <p>Открой бота и нажми «Подтвердить вход». Эта страница обновится автоматически.</p>
+        <a class="action primary" href="{{ bot_link }}" target="_blank" rel="noopener noreferrer">Открыть бота в Telegram</a>
+        <p id="telegram-login-status" role="status">Ждём подтверждения…</p>
+    </section>
+{% endblock %}

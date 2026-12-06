@@ -1,0 +1,28 @@
+{% from "ui.html" import icon %}
+<section
+    class="paper flow"
+    id="gift-progress"
+    {% if group.status == 'drawn' %}
+        hx-get="/groups/{{ group.id }}/progress"
+        hx-trigger="every 5s"
+        hx-swap="outerHTML"
+    {% endif %}
+>
+    <h2>Обмен подарками</h2>
+    {% for label, value in [('Куплено', progress.bought), ('Получено', progress.received)] %}
+        <label>
+            {{ label }} · {{ value }} из {{ progress.total }}
+            <progress value="{{ value }}" max="{{ progress.total or 1 }}"></progress>
+        </label>
+    {% endfor %}
+    {% if group.status == 'drawn' and progress.total and progress.received == progress.total %}
+        <form method="post" action="/groups/{{ group.id }}/reveal" data-confirm="Раскрыть всех Сант?">
+            <button class="action primary">{{ icon('eye') }} Раскрыть Сант</button>
+        </form>
+    {% elif group.status == 'revealed' %}
+        <a class="row-link" href="/groups/{{ group.id }}/reveal">Кто кому дарил {{ icon('next') }}</a>
+    {% endif %}
+    {% if can_delete %}
+        {% include "partials/delete_group.html" %}
+    {% endif %}
+</section>

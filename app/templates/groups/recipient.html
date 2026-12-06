@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Мой получатель · Тайный Санта{% endblock %}
+{% block content %}
+    {{ heading(recipient.name, '/groups/' ~ group.id, 'К группе', 'Ты даришь подарок') }}
+    <section class="paper flow">
+        <h2>Пожелания</h2>
+        
+        <ul class="lines">
+            {% for w in wishlist["items"] %}
+                <li>
+                    {{ w.title }}
+                    {% if w.url %}
+                        · <a href="{{ w.url }}" target="_blank" rel="noopener noreferrer">Посмотреть подарок</a>
+                    {% endif %}
+                </li>
+            {% else %}
+                <li class="muted">
+                    Получатель пока не добавил желания.
+                </li>
+            {% endfor %}
+        </ul>
+
+        <h2>Что не дарить</h2>
+
+        <p class="preserve">{{ wishlist.avoid or "Получатель ничего не указал." }}</p>
+        {% include "partials/bought.html" %}
+
+        <a class="action chat-recipient secondary" href="/groups/{{ group.id }}/chat/recipient">Спросить анонимно</a>
+    </section>
+{% endblock %}

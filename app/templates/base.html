@@ -1,0 +1,70 @@
+{% from "ui.html" import icon, heading %}
+<!doctype html>
+<html lang="ru" data-theme="dark">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <title>{% block title %}Тайный Санта{% endblock %}</title>
+
+        {% if telegram_mini_app_enabled() or telegram_login_enabled() %}
+            <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
+            <script src="/static/js/telegram.js?v=4" defer></script>
+        {% endif %}
+        
+        <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js"></script>
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&amp;display=swap"
+        >
+        <link rel="stylesheet" href="/static/css/style.css?v=13">
+    </head>
+    <body{% if user %} data-presence{% endif %}>
+        {% include "partials/art.html" %}
+        <canvas class="snow" aria-hidden="true"></canvas>
+        <nav class="topbar" aria-label="Главная навигация">
+            <div class="nav-inner">
+                <a class="brand" href="/groups">{{ icon('gift') }} Тайный Санта</a>
+
+                <img class="sprig" src="/static/images/fir-lights.webp" alt="" width="240" height="89">
+
+                {% if user %}
+                    <a class="account" href="/profile" aria-label="Профиль: {{ user.name }}">{{ icon('user') }}<span>{{ user.name }}</span></a>
+                    <form method="post" action="/logout">
+                        <button class="nav-button" aria-label="Выйти" title="Выйти">{{ icon('exit') }}</button>
+                    </form>
+                {% endif %}
+            </div>
+        </nav>
+
+        <main class="workspace {% block width %}{% endblock %}">
+            <img class="ornaments" src="/static/images/ornaments.webp" alt="" width="200" height="208">
+
+            {% if error %}
+                <p class="notice error" role="alert">{{ error }}</p>
+            {% endif %}
+            {% if notice %}
+                <p class="notice success" role="status">{{ icon('check') }} {{ notice }}</p>
+            {% endif %}
+            <p class="notice error" id="request-error" role="alert" hidden></p>
+            {% block content %}{% endblock %}
+        </main>
+
+        <dialog id="confirmation" class="paper confirmation" aria-labelledby="confirmation-question" closedby="closerequest">
+            <form method="dialog" class="flow">
+                <p id="confirmation-question"></p>
+                <div class="confirmation-actions">
+                    <button class="action secondary" value="no" autofocus>Нет</button>
+                    <button class="action primary" value="yes">Да</button>
+                </div>
+            </form>
+        </dialog>
+
+        <script src="/static/js/app.js?v=15"></script>
+        <script src="/static/js/snow.js?v=4" defer></script>
+    </body>
+</html>

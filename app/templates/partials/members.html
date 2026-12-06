@@ -1,0 +1,38 @@
+{% from "ui.html" import icon %}
+
+{% macro face(m) -%}
+    <span class="face tone-{{ m.tone }}" title="{{ m.name }}">
+        <span aria-hidden="true">{{ m.initial }}</span>
+        {% if m.has_avatar %}<img src="/avatars/{{ m.id }}" alt="" width="40" height="40" onerror="this.remove()">{% endif %}
+    </span>
+{%- endmacro %}
+
+{% macro stack(members, oob=false) -%}
+    <div id="avatar-stack" class="group-people"{% if oob %} hx-swap-oob="outerHTML"{% endif %}>
+        <div class="face-stack" role="img" aria-label="Участники: {{ members|map(attribute='name')|join(', ') }}">
+            {% for m in members[:5] %}{{ face(m) }}{% endfor %}
+            {% if members|length > 5 %}<span class="face more">+{{ members|length - 5 }}</span>{% endif %}
+        </div>
+        <span class="stage-count">{{ icon('users') }} {{ members|length }} в группе</span>
+    </div>
+{%- endmacro %}
+
+{% macro roster(members, group_id, phase, schedule_at='') -%}
+    <section id="members" class="paper flow" hx-get="/groups/{{ group_id }}/members?phase={{ phase }}" hx-trigger="every 5s [!document.hidden], schedule-due" hx-swap="outerHTML"{% if schedule_at %} data-schedule-at="{{ schedule_at }}"{% endif %}>
+        <h2>Участники <span class="text-info">{{ members|length }}</span></h2>
+        <ul class="lines">
+            {% for m in members %}
+                <li class="member">
+                    {{ face(m) }}
+                    <div class="member-info">
+                        <span data-member>{{ m.name }}</span>
+                        <small>{{ 'Организатор' if m.owner else 'Участник' }}{% if m.you %} · это ты{% endif %}</small>
+                    </div>
+                    <!-- {% if m.online %}<span class="online">в сети</span>{% endif %} -->
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+{%- endmacro %}
+
+{% if partial %}{{ roster(members, group_id, phase) }}{{ stack(members, oob=true) }}{% endif %}

@@ -1,0 +1,15 @@
+{% from "ui.html" import icon %}
+<div id="received" aria-live="polite">
+    {% if received %}
+        <p class="notice success">{{ icon('check') }} Подарок получен</p>
+    {% else %}
+        <button
+            class="action secondary"
+            hx-post="/groups/{{ group.id }}/received"
+            hx-target="#received"
+            hx-swap="outerHTML"
+            hx-disabled-elt="this"
+            hx-confirm="Подарок точно получен?"
+        >Я получил подарок</button>
+    {% endif %}
+</div>

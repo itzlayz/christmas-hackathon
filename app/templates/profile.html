@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Профиль · Тайный Санта{% endblock %}
+{% block content %}
+    {{ heading('Профиль', '/groups', 'Мои группы') }}
+    <form method="post" action="/profile" enctype="multipart/form-data" class="paper flow">
+        <div class="avatar-field">
+            {% if user.avatar %}
+                <img class="avatar" src="{{ user.avatar }}" alt="">
+            {% else %}
+                <span class="avatar">{{ icon('user') }}</span>
+            {% endif %}
+            <label>
+                Фото профиля
+                <input type="file" name="avatar" accept="image/png,image/jpeg">
+                <small>PNG или JPEG до 5 МБ</small>
+            </label>
+        </div>
+
+        <label>
+            Имя
+            <input name="name" value="{{ form_name }}" autocomplete="name" required>
+        </label>
+        <button class="action primary">Сохранить изменения</button>
+    </form>
+
+    <section class="paper flow">
+        {% if user.chat_id %}
+            <p class="notice success">{{ icon('check') }} Telegram подключён. Команда /stop отключает уведомления.</p>
+        {% endif %}
+        {% if tg_link %}
+            <a class="row-link" href="{{ tg_link }}" target="_blank" rel="noopener noreferrer">Открыть бота в Telegram {{ icon('next') }}</a>
+        {% endif %}
+        {% if telegram_enabled %}
+            <form method="post" action="/profile/telegram">
+                <button class="action secondary">{{ 'Создать новую ссылку' if tg_link else ('Переподключить Telegram' if user.chat_id else 'Подключить Telegram') }}</button>
+            </form>
+        {% endif %}
+        <form method="post" action="/profile/delete" data-confirm="Удалить аккаунт и вишлисты навсегда? Твои пары будут отменены. В группах, где ты организатор, управление перейдёт одному из оставшихся участников. Незавершённые группы без участников будут перенесены в архив.">
+            <button class="text-button danger">Удалить аккаунт</button>
+        </form>
+    </section>
+{% endblock %}

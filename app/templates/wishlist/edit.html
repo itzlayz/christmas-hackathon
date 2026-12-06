@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Мой вишлист · Тайный Санта{% endblock %}
+{% block content %}
+    {{ heading('Мой вишлист', '/groups/' ~ group.id, 'К группе') }}
+    <form method="post" action="/groups/{{ group.id }}/wishlist" class="paper flow">
+        <div id="items">
+            {% for w in wishlist["items"] or [{}] %}
+                <div class="item flow">
+                    <label>
+                        Что хочется получить
+                        <input name="title" value="{{ w.title or '' }}" maxlength="{{ limits.title }}">
+                    </label>
+                    <label>
+                        Ссылка <small>по желанию</small>
+                        <input type="url" name="url" value="{{ w.url or '' }}" placeholder="https://" maxlength="{{ limits.url }}">
+                    </label>
+                    <button type="button" class="text-button" data-remove>{{ icon('remove') }} Убрать пункт</button>
+                </div>
+            {% endfor %}
+        </div>
+        
+        <button type="button" class="action secondary" data-add>{{ icon('plus') }} Добавить желание</button>
+
+        <label>
+            Что не дарить<textarea name="avoid" rows="3" maxlength="{{ limits.avoid }}">{{ wishlist.avoid or '' }}</textarea>
+        </label>
+
+        <button class="action primary">Сохранить</button>
+    </form>
+{% endblock %}

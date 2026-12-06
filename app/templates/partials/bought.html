@@ -1,0 +1,14 @@
+{% from "ui.html" import icon %}
+<div id="bought" aria-live="polite">
+    {% if bought %}
+        <p class="notice success">{{ icon('check') }} Подарок куплен</p>
+    {% elif can_buy is not defined or can_buy %}
+        <button
+            class="action primary"
+            hx-post="/groups/{{ group.id }}/bought"
+            hx-target="#bought"
+            hx-swap="outerHTML"
+            hx-disabled-elt="this"
+        >Подарок куплен</button>
+    {% endif %}
+</div>

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Кто кому дарил · Тайный Санта{% endblock %}
+{% block content %}
+    {{ heading('Кто кому дарил') }}
+    <section class="paper flow">
+        <div class="pair">
+            <strong>Кто дарил</strong><strong>Кому</strong>
+        </div>
+        
+        <ol class="lines">
+            {% for p in pairs %}
+                <li class="pair reveal">
+                    <span>{{ p.giver }}</span><span>{{ p.receiver }}</span>
+                </li>
+            {% else %}
+                <li>
+                    Пары пока не раскрыты.
+                </li>
+            {% endfor %}
+        </ol>
+
+        <a class="action primary" href="/groups/{{ group.id }}">{{ icon('back') }} К группе</a>
+    </section>
+{% endblock %}

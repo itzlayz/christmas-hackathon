@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Приглашение · Тайный Санта{% endblock %}
+{% block content %}
+    {{ heading('Тебя пригласили', context='Тайный Санта') }}
+    <section class="paper flow"{% if not user %} id="invite-auto"{% endif %}>
+        <h2>{{ group.name }}</h2>
+        <p class="muted">Бюджет {{ group.budget }} ₸ · Жеребьёвка {{ group.draw_date | replace('T', ' ') }} · В группе {{ group.members|length }}</p>
+
+        {% if group.status != 'open' %}
+            <p class="notice error" role="alert">Группа уже закрыта для вступления.</p>
+        {% elif user %}
+            <form method="post" action="/invite/{{ token }}/join" class="flow">
+                <button class="action primary">{{ icon('next') }} Вступить как {{ user.name }}</button>
+            </form>
+        {% else %}
+            {% if bot_link %}
+                <a class="action primary" href="{{ bot_link }}" target="_blank" rel="noopener noreferrer">Открыть в Telegram</a>
+            {% endif %}
+            <a class="action secondary" href="/login">Продолжить в браузере</a>
+            <p class="aside-link">Нет аккаунта? <a href="/register">Зарегистрироваться</a></p>
+            <p class="muted" id="invite-status" hidden>Входим через Telegram…</p>
+        {% endif %}
+    </section>
+{% endblock %}

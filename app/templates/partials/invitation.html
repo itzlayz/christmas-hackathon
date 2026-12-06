@@ -1,0 +1,13 @@
+<section id="invitation" class="paper flow">
+    <h2>Приглашение в группу</h2>
+    <p>Код приглашения · <strong>{{ group.code }}</strong></p>
+    <label>
+        Ссылка для участников
+        <input value="{{ invite_link }}" readonly>
+    </label>
+    <button
+        type="button"
+        class="action secondary"
+        data-copy="{{ invite_link }}"
+    >Скопировать ссылку</button>
+</section>

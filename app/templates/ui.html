@@ -1,0 +1,26 @@
+{% macro icon(name) -%}
+    <svg
+        class="icon"
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+    >
+        <use href="#i-{{ name }}"/>
+    </svg>
+{%- endmacro %}
+
+{% macro heading(title, back='', label='', context='') %}
+    <header class="heading">
+        {% if back %}
+            <a class="back" href="{{ back }}">{{ icon('back') }} {{ label }}</a>
+        {% endif %}
+        {% if context %}
+            <p class="context">{{ context }}</p>
+        {% endif %}
+        <h1>{{ title }}</h1>
+    </header>
+{% endmacro %}
